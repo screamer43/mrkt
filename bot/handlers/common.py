@@ -86,6 +86,7 @@ T = {
 "pay_my_req": "📋 Мои Реквизиты",
 "amount_title": "Создание сделки\n\nВведите сумму ({unit}) в формате: <code>100.5</code>",
 "unit_stars": "Звёзд", "unit_gram": "GRAM", "unit_ton": "TON", "unit_usdt": "USDT", "unit_rub": "RUB",
+    "amount_title": "Создание сделки\n\nВведите сумму ({unit}) в формате: <code>100.5</code>",
 "invalid_amount": "Введите положительное число, например 100.5",
 "deal_created": (
     "✅ Сделка <b>#{id}</b> создана.\n\n"
