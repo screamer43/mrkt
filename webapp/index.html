@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>MRKT — NFT Marketplace</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script type="module">
+  import { TonConnectUI } from 'https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js';
+  const tonConnectUI = new TonConnectUI({ manifestUrl: 'https://mrktt.vercel.app/tonconnect-manifest.json' });
+  window.tonConnectUI = tonConnectUI;
+</script>
+<style>
+:root{--bg:#0b0812;--panel:#151020;--card:#1b1429;--line:#302342;--text:#f6efff;--muted:#9a8aa9;--purple:#a855f7;--green:#22c55e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:520px;min-height:100vh;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(95px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit}button{color:inherit;cursor:pointer}
+.header{display:flex;justify-content:space-between;align-items:center;padding:18px}
+.logo{font-size:26px;font-weight:950;letter-spacing:-1px}.logo span{color:var(--purple)}
+.user-mini{display:flex;align-items:center;gap:8px;max-width:180px}.user-mini img{width:34px;height:34px;border-radius:12px;object-fit:cover}.user-mini span{font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.balance-pill{background:#2a1840;border:1px solid #5a3480;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:900;color:#e3c3ff;white-space:nowrap}
+main{padding:0 15px}
+.hero{padding:22px;border-radius:22px;margin-bottom:20px;background:linear-gradient(130deg,#211032,#4b2071 65%,#28113f);border:1px solid #63378a}
+.hero small{color:#d9b5ff;font-size:10px;font-weight:900;letter-spacing:1px}.hero h1{font-size:26px;line-height:1.15;margin:12px 0 7px}.hero p{margin:0;color:#d4c3e1;font-size:12px;line-height:1.5}
+.heading{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 13px}.heading h2{margin:0;font-size:19px}.muted{color:var(--muted);font-size:12px}
+.search{display:flex;align-items:center;gap:10px;padding:0 14px;height:49px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text)}.search input::placeholder{color:#786b88}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:13px 0 3px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+.filter{flex:none;padding:9px 13px;border:1px solid var(--line);border-radius:30px;background:var(--panel);color:var(--muted);font-size:11px;font-weight:800}
+.filter.active{background:#321d49;color:#e2c2ff;border-color:#7741a0}
+.sort-row{display:flex;justify-content:space-between;align-items:center;margin:13px 1px 5px}
+.sort-row select{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px;font-size:11px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}
+.gift{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:17px}
+.art{aspect-ratio:1;background:#fff;position:relative;overflow:hidden}.art img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+.fallback{display:none;position:absolute;inset:0;place-items:center;padding:10px;background:#1a1424;color:#a994c2;text-align:center;font-size:11px}
+.fav{position:absolute;z-index:2;right:8px;top:8px;width:32px;height:32px;border:1px solid #ddd2e455;border-radius:50%;background:#160f22ef;color:#bba8ce;display:grid;place-items:center;font-size:17px;transition:color 0.2s}.fav.active{color:#e4a0ff}
+.gift-info{padding:10px 11px 12px}.gift-name{font-weight:850;font-size:13px;margin:0 0 4px}.gift-number{color:#b4a1ca;font-size:11px}.gift-price{font-size:13px;font-weight:900;color:#d8b0ff;margin-top:10px}
+.gift-actions{display:flex;gap:6px;margin-top:10px}.gift-actions button{flex:1;padding:9px 3px;border-radius:10px;font-size:10px;font-weight:850}
+.details-btn{background:transparent;border:1px solid var(--line);color:#c7b5d8}.buy-btn{background:linear-gradient(120deg,#9333ea,#7026bd);border:0;color:white}
+.empty{padding:35px 20px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;margin-top:15px}.empty h3{margin:0 0 7px}.empty p{color:var(--muted);font-size:12px}
+.nav{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 26px);max-width:494px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px;border:1px solid var(--line);border-radius:21px;background:#171020ed;backdrop-filter:blur(16px)}
+.nav button{min-height:53px;border:0;border-radius:14px;background:transparent;color:var(--muted);font-size:10px;font-weight:850;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}.nav button.active{background:#2a1840;color:#e9d5ff}.nav svg{width:18px;height:18px}
+.modal{position:fixed;inset:0;z-index:20;background:#0009;display:flex;opacity:0;pointer-events:none;align-items:flex-end;justify-content:center;transition:opacity 0.25s}.modal.open{opacity:1;pointer-events:auto;}
+.modal-content{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--panel);border-radius:24px 24px 0 0;padding:12px 18px 28px;border:1px solid var(--line);transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)}.modal.open .modal-content{transform:translateY(0)}
+.handle{width:42px;height:5px;border-radius:10px;background:#4a3a5e;margin:4px auto 14px}.modal-image{border-radius:16px;overflow:hidden;margin-bottom:14px}.modal-title{margin:0 0 4px;font-size:22px}.modal-sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+.attrs{display:grid;gap:8px;margin-bottom:16px}.attr{display:flex;justify-content:space-between;padding:12px 14px;background:var(--card);border-radius:12px;border:1px solid var(--line)}.attr span{color:var(--muted)}.attr b{font-weight:850}
+.modal-price{font-size:24px;font-weight:950;color:#d8b0ff;margin-bottom:14px}
+.primary{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(120deg,#9333ea,#7026bd);color:#fff;font-weight:900;font-size:15px;transition:opacity 0.2s}.primary:disabled{opacity:.5;cursor:not-allowed}
+.note{color:var(--muted);font-size:11px;line-height:1.45;margin:12px 0 0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#2a1840;border:1px solid #6b3d9a;color:#f0e6ff;padding:12px 18px;border-radius:14px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90%}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.profile{text-align:center;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.avatar{width:72px;height:72px;border-radius:20px;margin:0 auto 12px;background:#321d49;display:grid;place-items:center;font-size:28px;font-weight:900;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+.info-card{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}.info-card h3{margin:0 0 8px;font-size:15px}.info-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}.list-item .left{display:flex;flex-direction:column;gap:3px}.list-item .name{font-weight:850;font-size:13px}.list-item .meta{color:var(--muted);font-size:11px}.list-item .amount{font-weight:900;font-size:13px}.list-item .amount.plus{color:var(--green)}.list-item .amount.minus{color:#f87171}
+.btn-row{display:flex;gap:8px;margin-top:14px}.btn-row button{flex:1;padding:12px;border-radius:12px;font-weight:850;font-size:12px;border:1px solid var(--line);background:var(--card);transition:transform 0.1s}.btn-row button:active{transform:scale(0.98)}.btn-row button.accent{background:linear-gradient(120deg,#9333ea,#7026bd);border:0;color:#fff}
+.loading{text-align:center;padding:40px;color:var(--muted)}.error-box{padding:16px;background:#2a1520;border:1px solid #6b2a3a;border-radius:14px;color:#fca5a5;font-size:13px;margin:12px 0}
+</style>
+</head>
+<body>
+<header class="header"><div class="logo">MR<span>KT</span></div><div class="user-mini" id="headerUser"></div></header>
+<main id="app"><div class="loading">Загрузка…</div></main>
+<nav class="nav">
+  <button class="active" data-tab="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg>Маркет</button>
+  <button data-tab="gifts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8M12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>Подарки</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Профиль</button>
+  <button data-tab="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.2 1.1-2 1.4-2 3M12 17.5v.1"/></svg>Помощь</button>
+</nav>
+<div class="modal" id="modal"><div class="modal-content" id="modalContent"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const tg = window.Telegram?.WebApp;
+const FALLBACK_GIFTS = [
+  {id:"libertyfigure-65496",name:"Liberty Figure",slug:"libertyfigure",number:65496,price:12.0,image:"https://nft.fragment.com/gift/libertyfigure-65496.medium.jpg"},
+  {id:"snoopdogg-8970",name:"Snoop Dogg",slug:"snoopdogg",number:8970,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-8970.medium.jpg"},
+  {id:"instantramen-135703",name:"Instant Ramen",slug:"instantramen",number:135703,price:10.0,image:"https://nft.fragment.com/gift/instantramen-135703.medium.jpg"},
+  {id:"swagbag-137326",name:"Swag Bag",slug:"swagbag",number:137326,price:14.0,image:"https://nft.fragment.com/gift/swagbag-137326.medium.jpg"},
+  {id:"mythmask-175706",name:"Myth Mask",slug:"mythmask",number:175706,price:18.0,image:"https://nft.fragment.com/gift/mythmask-175706.medium.jpg"},
+  {id:"hexpot-5524",name:"Hex Pot",slug:"hexpot",number:5524,price:14.0,image:"https://nft.fragment.com/gift/hexpot-5524.medium.jpg"},
+  {id:"madpumpkin-8019",name:"Mad Pumpkin",slug:"madpumpkin",number:8019,price:24.0,image:"https://nft.fragment.com/gift/madpumpkin-8019.medium.jpg"},
+  {id:"vicecream-181149",name:"Vice Cream",slug:"vicecream",number:181149,price:5.0,image:"https://nft.fragment.com/gift/vicecream-181149.medium.jpg"},
+  {id:"vicecream-331530",name:"Vice Cream",slug:"vicecream",number:331530,price:5.0,image:"https://nft.fragment.com/gift/vicecream-331530.medium.jpg"},
+  {id:"vicecream-331637",name:"Vice Cream",slug:"vicecream",number:331637,price:5.0,image:"https://nft.fragment.com/gift/vicecream-331637.medium.jpg"},
+  {id:"snoopdogg-400129",name:"Snoop Dogg",slug:"snoopdogg",number:400129,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-400129.medium.jpg"},
+  {id:"snoopdogg-93918",name:"Snoop Dogg",slug:"snoopdogg",number:93918,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-93918.medium.jpg"},
+  {id:"snoopdogg-246861",name:"Snoop Dogg",slug:"snoopdogg",number:246861,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-246861.medium.jpg"},
+  {id:"snoopdogg-327547",name:"Snoop Dogg",slug:"snoopdogg",number:327547,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-327547.medium.jpg"},
+  {id:"snoopdogg-399840",name:"Snoop Dogg",slug:"snoopdogg",number:399840,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-399840.medium.jpg"},
+  {id:"snoopdogg-582611",name:"Snoop Dogg",slug:"snoopdogg",number:582611,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-582611.medium.jpg"},
+  {id:"snoopdogg-371867",name:"Snoop Dogg",slug:"snoopdogg",number:371867,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-371867.medium.jpg"},
+  {id:"snoopdogg-216535",name:"Snoop Dogg",slug:"snoopdogg",number:216535,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-216535.medium.jpg"},
+  {id:"snoopdogg-207856",name:"Snoop Dogg",slug:"snoopdogg",number:207856,price:7.0,image:"https://nft.fragment.com/gift/snoopdogg-207856.medium.jpg"},
+  {id:"candycane-208664",name:"Candy Cane",slug:"candycane",number:208664,price:15.0,image:"https://nft.fragment.com/gift/candycane-208664.medium.jpg"},
+  {id:"snoopcigar-48936",name:"Snoop Cigar",slug:"snoopcigar",number:48936,price:20.0,image:"https://nft.fragment.com/gift/snoopcigar-48936.medium.jpg"},
+  {id:"snoopcigar-35572",name:"Snoop Cigar",slug:"snoopcigar",number:35572,price:20.0,image:"https://nft.fragment.com/gift/snoopcigar-35572.medium.jpg"},
+  {id:"tamagadget-95698",name:"Tama Gadget",slug:"tamagadget",number:95698,price:6.0,image:"https://nft.fragment.com/gift/tamagadget-95698.medium.jpg"},
+  {id:"tamagadget-51469",name:"Tama Gadget",slug:"tamagadget",number:51469,price:6.0,image:"https://nft.fragment.com/gift/tamagadget-51469.medium.jpg"},
+  {id:"hoarsehorse-885",name:"Hoarse Horse",slug:"hoarsehorse",number:885,price:230.0,image:"https://nft.fragment.com/gift/hoarsehorse-885.medium.jpg"},
+  {id:"nekohelmet-15093",name:"Neko Helmet",slug:"nekohelmet",number:15093,price:54.0,image:"https://nft.fragment.com/gift/nekohelmet-15093.medium.jpg"},
+  {id:"heroichelmet-2769",name:"Heroic Helmet",slug:"heroichelmet",number:2769,price:200.0,image:"https://nft.fragment.com/gift/heroichelmet-2769.medium.jpg"},
+  {id:"plushpepe-1596",name:"Plush Pepe",slug:"plushpepe",number:1596,price:6166.0,image:"https://nft.fragment.com/gift/plushpepe-1596.medium.jpg"},
+  {id:"durovscap-3166",name:"Durov's Cap",slug:"durovscap",number:3166,price:421.0,image:"https://nft.fragment.com/gift/durovscap-3166.medium.jpg"},
+  {id:"lowrider-18429",name:"Low Rider",slug:"lowrider",number:18429,price:162.0,image:"https://nft.fragment.com/gift/lowrider-18429.medium.jpg"},
+  {id:"lowrider-19416",name:"Low Rider",slug:"lowrider",number:19416,price:162.0,image:"https://nft.fragment.com/gift/lowrider-19416.medium.jpg"},
+  {id:"lowrider-20628",name:"Low Rider",slug:"lowrider",number:20628,price:162.0,image:"https://nft.fragment.com/gift/lowrider-20628.medium.jpg"}
+];
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0b0812"); tg.setBackgroundColor("#0b0812"); } catch (e) {} }
+function getInitData() { try { if (tg?.initData) return tg.initData; } catch (e) {} return ""; }
+let initData = getInitData();
+const API_BASE = (typeof window !== "undefined" && window.location && window.location.origin) ? window.location.origin : "";
+const state = { tab: "market", gifts: [], myGifts: [], history: [], balance: 0, user: null, query: "", filter: "all", sort: "default", favorites: new Set(), loading: true, error: null, buying: false };
+try { state.favorites = new Set(JSON.parse(localStorage.getItem("mrkt-favorites") || "[]")); } catch (e) {}
+function esc(value) { return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+function toast(message) { const el = document.getElementById("toast"); el.textContent = message; el.classList.add("show"); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), 2600); }
+async function api(path, options = {}) {
+  const headers = { "X-Telegram-Init-Data": initData, ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) };
+  const res = await fetch((path.startsWith("http") ? path : API_BASE + path), { ...options, headers });
+  let data = null; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) { const msg = (data && (data.detail || data.message)) || `Ошибка ${res.status}`; throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg)); }
+  return data;
+}
+async function loadAll() {
+  state.loading = true; state.error = null; render(); initData = getInitData();
+  try {
+    const res = await fetch(API_BASE + "/api/products");
+    if (res.ok) { const products = await res.json(); state.gifts = (products.items && products.items.length) ? products.items : FALLBACK_GIFTS.slice(); } 
+    else { state.gifts = FALLBACK_GIFTS.slice(); }
+  } catch (e) { state.gifts = FALLBACK_GIFTS.slice(); }
+  if (!initData) { for (let i = 0; i < 10 && !initData; i++) { await new Promise(r => setTimeout(r, 150)); initData = getInitData(); } }
+  if (!initData) { state.loading = false; updateHeader(); render(); return; }
+  try {
+    const [me, gifts, history] = await Promise.all([api("/api/me"), api("/api/gifts"), api("/api/history")]);
+    state.user = me.user; state.balance = Number(me.balance || 0); state.myGifts = gifts.items || []; state.history = history.items || [];
+  } catch (e) { state.error = e.message || "Не удалось загрузить профиль"; }
+  state.loading = false; updateHeader(); render();
+}
+function updateHeader() { const el = document.getElementById("headerUser"); if (!el) return; const u = state.user || tg?.initDataUnsafe?.user; const bal = Number(state.balance || 0); el.innerHTML = `<div class="balance-pill">${bal.toFixed(0)} GRAM</div>${u ? `<span>${esc(u.first_name || u.username || "Профиль")}</span>` : ""}`; }
+function imageHTML(g) { const src = g.image || `https://nft.fragment.com/gift/${g.slug}-${g.number}.medium.jpg`; return `<div class="art"><img src="${esc(src)}" alt="${esc(g.name)} #${g.number}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.style.display='grid'"><div class="fallback">Превью недоступно</div></div>`; }
+function card(g) { const active = state.favorites.has(g.id); return `<article class="gift"><button class="fav ${active ? "active" : ""}" data-fav="${esc(g.id)}">${active ? "♥" : "♡"}</button><div>${imageHTML(g)}<div class="gift-info"><h3 class="gift-name">${esc(g.name)}</h3><span class="gift-number">#${g.number}</span><div class="gift-price">${Number(g.price).toLocaleString("ru-RU")} GRAM</div><div class="gift-actions"><button class="details-btn" data-details="${esc(g.id)}">Подробнее</button><button class="buy-btn" data-buy="${esc(g.id)}">Купить</button></div></div></div></article>`; }
+function visibleGifts() {
+  let list = [...state.gifts]; if (state.filter !== "all") list = list.filter(g => g.slug === state.filter);
+  const q = state.query.trim().replace("#", "").toLowerCase();
+  if (q) list = list.filter(g => g.name.toLowerCase().includes(q) || String(g.number).includes(q));
+  if (state.sort === "cheap") list.sort((a, b) => a.price - b.price); if (state.sort === "expensive") list.sort((a, b) => b.price - a.price); if (state.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+  return list;
+}
+function categories() { const map = new Map(); state.gifts.forEach(g => { if (!map.has(g.slug)) map.set(g.slug, g.name); }); return [...map.entries()]; }
+function renderMarket() {
+  const list = visibleGifts(); const cats = categories();
+  return `<section class="hero"><small>TELEGRAM COLLECTIBLES</small><h1>NotCoin Market</h1><p>Каталог коллекционных Telegram-подарков. Выбирай NFT и оформляй покупку.</p></section><div class="heading"><h2>Каталог</h2><span class="muted" id="gift-counter">${list.length} из ${state.gifts.length}</span></div><label class="search"><input id="searchInput" placeholder="Поиск подарка или номера" value="${esc(state.query)}"></label><div class="filters"><button class="filter ${state.filter === "all" ? "active" : ""}" data-filter="all">Все</button>${cats.map(([id, name]) => `<button class="filter ${state.filter === id ? "active" : ""}" data-filter="${esc(id)}">${esc(name)}</button>`).join("")}</div><div class="sort-row"><span class="muted">Сортировка</span><select id="sortSelect"><option value="default" ${state.sort === "default" ? "selected" : ""}>По умолчанию</option><option value="cheap" ${state.sort === "cheap" ? "selected" : ""}>Сначала дешевле</option><option value="expensive" ${state.sort === "expensive" ? "selected" : ""}>Сначала дороже</option><option value="name" ${state.sort === "name" ? "selected" : ""}>По названию</option></select></div><div class="grid" id="giftGrid">${list.map(card).join("")}</div>${list.length === 0 ? `<div class="empty" id="emptyState"><h3>Ничего не найдено</h3><p>Попробуй изменить поиск или фильтр.</p></div>` : ""}`;
+}
+function renderGifts() {
+  const items = state.myGifts; if (!items.length) return `<div class="heading"><h2>Мои подарки</h2></div><div class="empty"><h3>Пока пусто</h3><p>Купи подарок в маркете — он появится здесь.</p></div>`;
+  return `<div class="heading"><h2>Мои подарки</h2><span class="muted">${items.length}</span></div>${items.map(g => `<div class="list-item"><div class="left"><span class="name">${esc(g.name)}</span><span class="meta">${esc((g.created_at || "").replace("T", " ").slice(0, 16))}</span></div><span class="meta">${esc(g.product_id || "")}</span></div>`).join("")}`;
+}
+function renderProfile() {
+  const u = state.user || tg?.initDataUnsafe?.user;
+  const name = u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "Telegram";
+  const avatar = u?.photo_url ? `<img src="${esc(u.photo_url)}" alt="Аватар">` : esc((u?.first_name || "M").charAt(0).toUpperCase());
+  const hist = state.history.slice(0, 12);
+  return `<div class="heading"><h2>Мой профиль</h2><span class="muted">MRKT</span></div><section class="profile"><div class="avatar">${avatar}</div><strong style="font-size:19px">${esc(name)}</strong><p class="muted">${u?.username ? "@" + esc(u.username) : "Telegram Mini App"}</p><div class="attr"><span>Баланс</span><b>${Number(state.balance || 0).toFixed(2)} GRAM</b></div><div class="attr"><span>Telegram ID</span><b>${u?.id ?? "—"}</b></div><div class="attr"><span>Купленных</span><b>${state.myGifts.length}</b></div><div class="attr"><span>Избранное</span><b>${state.favorites.size}</b></div><div class="btn-row"><button data-action="topup-ton" class="accent">Пополнить TON</button><button data-action="refresh">Обновить</button></div></section><div class="heading"><h2>История</h2></div>${hist.length ? hist.map(h => { const plus = Number(h.amount) > 0; return `<div class="list-item"><div class="left"><span class="name">${esc(h.description || h.kind)}</span><span class="meta">${esc((h.created_at || "").replace("T", " ").slice(0, 16))} · ${esc(h.kind)}</span></div><span class="amount ${plus ? "plus" : "minus"}">${plus ? "+" : ""}${Number(h.amount).toFixed(2)}</span></div>`; }).join("") : `<div class="empty"><h3>История пуста</h3><p>Операции появятся после покупок и пополнений.</p></div>`}`;
+}
+function renderHelp() {
+  return `<div class="heading"><h2>Помощь</h2><span class="muted">MRKT</span></div><section class="info-card"><h3>Как пользоваться?</h3><p>Открой каталог, выбери подарок и нажми «Купить». Подарок появится во вкладке «Подарки».</p></section><section class="info-card"><h3>Баланс</h3><p>Баланс отображается в шапке и в профиле. Средства списываются при покупке.</p></section><section class="info-card"><h3>Безопасность</h3><p>Сделки проходят через сервис. При вопросах обращайтесь в поддержку.</p></section><section class="info-card"><h3>Поддержка</h3><p>Вопросы по боту — через кнопку «Поддержка» в меню Telegram-бота.</p></section>`;
+}
+function render() {
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+  const app = document.getElementById("app");
+  if (state.loading) { app.innerHTML = `<div class="loading">Загрузка…</div>`; return; }
+  let body = ""; if (state.tab === "market") body = renderMarket(); else if (state.tab === "gifts") body = renderGifts(); else if (state.tab === "profile") body = renderProfile(); else body = renderHelp();
+  const err = state.error ? `<div class="error-box">${esc(state.error)}</div>` : ""; app.innerHTML = err + body;
+}
+function updateGridOnly() {
+  const grid = document.getElementById("giftGrid"); const counter = document.getElementById("gift-counter"); const list = visibleGifts();
+  if (grid) grid.innerHTML = list.map(card).join(""); if (counter) counter.textContent = `${list.length} из ${state.gifts.length}`;
+  const oldEmpty = document.getElementById("emptyState"); if (oldEmpty) oldEmpty.remove();
+  if (!list.length) { document.getElementById("giftGrid")?.insertAdjacentHTML("afterend", `<div class="empty" id="emptyState"><h3>Ничего не найдено</h3><p>Попробуй изменить поиск или фильтр.</p></div>`); }
+}
+function closeModal() { document.getElementById("modal").classList.remove("open"); }
+function openGift(g) {
+  const modal = document.getElementById("modal"); const modalContent = document.getElementById("modalContent");
+  modalContent.innerHTML = `<div class="handle"></div><div class="modal-image">${imageHTML(g)}</div><h2 class="modal-title">${esc(g.name)}</h2><p class="modal-sub">Telegram Collectible · #${g.number}</p><div class="attrs"><div class="attr"><span>Коллекция</span><b>${esc(g.name)}</b></div><div class="attr"><span>Номер</span><b>#${g.number}</b></div><div class="attr"><span>Цена</span><b>${Number(g.price).toLocaleString("ru-RU")} GRAM</b></div><div class="attr"><span>Баланс</span><b>${Number(state.balance || 0).toFixed(2)} GRAM</b></div></div><div class="modal-price">${Number(g.price).toLocaleString("ru-RU")} GRAM</div><button class="primary" data-buy="${esc(g.id)}" ${state.buying ? "disabled" : ""}>Купить за ${Number(g.price).toLocaleString("ru-RU")} GRAM</button><p class="note">После оплаты подарок появится во вкладке «Подарки».</p>`;
+  modal.classList.add("open");
+}
+async function buyGift(id) {
+  if (state.buying) return; const gift = state.gifts.find(g => g.id === id); if (!gift) return;
+  if (!initData) { toast("Открой приложение через Telegram-бота"); return; }
+  const bal = Number(state.balance || 0); if (bal < gift.price) { toast(`Недостаточно GRAM. Баланс: ${bal.toFixed(2)}`); return; }
+  state.buying = true; const btn = document.querySelector(`[data-buy="${id}"]`); if (btn) { btn.disabled = true; btn.textContent = "Покупка..."; }
+  try {
+    const res = await api("/api/buy", { method: "POST", body: JSON.stringify({ product_id: id }) });
+    state.balance = Number(res.balance || 0); toast(`Куплено: ${res.item}`); closeModal();
+    const [gifts, history] = await Promise.all([api("/api/gifts"), api("/api/history")]);
+    state.myGifts = gifts.items || []; state.history = history.items || []; updateHeader(); render();
+  } catch (e) { toast(e.message || "Ошибка покупки"); if (btn) { btn.disabled = false; btn.textContent = `Купить за ${Number(gift.price).toLocaleString("ru-RU")} GRAM`; } } finally { state.buying = false; }
+}
+async function openTonPayment() {
+  if (!window.tonConnectUI) { toast("Ошибка: TON Connect не загрузился"); return; }
+  const recipientAddress = "UQA0Qwgqu95a2yOI6CC-lAPwSqKdeIWc6Tpzn79eYP01bI8b"; const amountTon = 1; const amountNano = (amountTon * 1e9).toString();
+  const transaction = { validUntil: Math.floor(Date.now() / 1000) + 600, messages: [{ address: recipientAddress, amount: amountNano }] };
+  try {
+    await window.tonConnectUI.sendTransaction(transaction); toast("Транзакция отправлена! Ждем подтверждения...");
+    const checkRes = await api("/api/ton/check", { method: "POST", body: JSON.stringify({ amount: amountTon }) });
+    if (checkRes.ok) { toast(`Успешно! Начислено ${checkRes.credited} GRAM`); state.balance = checkRes.balance; updateHeader(); render(); }
+  } catch (e) { console.error(e); toast("Ошибка оплаты: " + (e.message || "отменено")); }
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]"); if (t) { state.tab = t.dataset.tab; state.query = ""; state.filter = "all"; render(); return; }
+  const f = e.target.closest("[data-filter]"); if (f) { state.filter = f.dataset.filter; document.querySelectorAll(".filter").forEach(el => el.classList.remove("active")); f.classList.add("active"); updateGridOnly(); return; }
+  const fav = e.target.closest("[data-fav]"); if (fav) { const id = fav.dataset.fav; state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id); try { localStorage.setItem("mrkt-favorites", JSON.stringify([...state.favorites])); } catch (e) {} fav.classList.toggle("active"); fav.textContent = state.favorites.has(id) ? "♥" : "♡"; return; }
+  const details = e.target.closest("[data-details]"); if (details) { const g = state.gifts.find(x => x.id === details.dataset.details); if (g) openGift(g); return; }
+  const buy = e.target.closest("[data-buy]"); if (buy) { buyGift(buy.dataset.buy); return; }
+  const action = e.target.closest("[data-action]"); if (action) { if (action.dataset.action === "topup-ton") openTonPayment(); if (action.dataset.action === "refresh") loadAll(); return; }
+  if (e.target === document.getElementById("modal")) { closeModal(); }
+});
+document.addEventListener("input", e => { if (e.target.id !== "searchInput") return; state.query = e.target.value; updateGridOnly(); });
+document.addEventListener("change", e => { if (e.target.id === "sortSelect") { state.sort = e.target.value; updateGridOnly(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+loadAll();
+</script>
+</body>
+</html>
