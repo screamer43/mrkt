@@ -440,16 +440,23 @@ def _find_media(key: str, default_path: str) -> str:
 async def send_media(message: Message, key: str, caption: str = None, reply_markup=None, parse_mode=ParseMode.HTML):
     raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET}.get(key, "")
     path = _find_media(key, raw)
-    if not path:
-        if caption:
-            await message.answer(caption, reply_markup=reply_markup, parse_mode=parse_mode)
-        return
     try:
-        file = FSInputFile(path) if os.path.isfile(path) else path
-        await message.answer_animation(file, caption=caption, reply_markup=reply_markup, parse_mode=parse_mode)
-    except Exception:
-        if caption:
-            await message.answer(caption, reply_markup=reply_markup, parse_mode=parse_mode)
+        if path and (path.startswith("http") or os.path.isfile(path)):
+            file = FSInputFile(path) if os.path.isfile(path) else path
+            try:
+                await message.answer_animation(file, caption=caption, reply_markup=reply_markup, parse_mode=parse_mode)
+                return
+            except Exception:
+                file2 = FSInputFile(path) if os.path.isfile(path) else path
+                await message.answer_video(file2, caption=caption, reply_markup=reply_markup, parse_mode=parse_mode)
+                return
+    except Exception as e:
+        print(f"[MEDIA_ERR] key={key} path={path} err={e}", flush=True)
+    if not os.path.isfile(path) and not path.startswith("http"):
+        art_list = os.listdir("webapp/art") if os.path.isdir("webapp/art") else "NO_DIR"
+        print(f"[MEDIA_MISSING] key={key} path={path} art={art_list}", flush=True)
+    if caption:
+        await message.answer(caption, reply_markup=reply_markup, parse_mode=parse_mode)
 
 async def show_home(message: Message, uid: int, *, with_media: bool = False):
     lang = lang_of(uid)
