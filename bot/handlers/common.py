@@ -430,15 +430,21 @@ async def send_step(message: Message, state: FSMContext, text: str, reply_markup
 def _find_media(key: str, default_path: str) -> str:
     if default_path and (default_path.startswith("http") or os.path.isfile(default_path)):
         return default_path
+    prefixes = [key.lower()]
+    if key.lower() == "card":
+        prefixes.append("cart")
+    if key.lower() == "lang":
+        prefixes.extend(["setting", "gear"])
     for folder in ("webapp/art", "assets", "webapp", "."):
         if os.path.isdir(folder):
             for fn in os.listdir(folder):
-                if fn.lower().startswith(key.lower()) and fn.lower().endswith((".mp4", ".gif", ".webm", ".mov")):
+                low = fn.lower()
+                if any(low.startswith(pr) for pr in prefixes) and low.endswith((".mp4", ".gif", ".webm", ".mov")):
                     return os.path.join(folder, fn)
     return default_path
 
 async def send_media(message: Message, key: str, caption: str = None, reply_markup=None, parse_mode=ParseMode.HTML):
-    raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET}.get(key, "")
+    raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET, "lang": "webapp/art/settings.mp4"}.get(key, "")
     path = _find_media(key, raw)
     try:
         if path and (path.startswith("http") or os.path.isfile(path)):
@@ -458,7 +464,7 @@ async def send_media(message: Message, key: str, caption: str = None, reply_mark
     if caption:
         await message.answer(caption, reply_markup=reply_markup, parse_mode=parse_mode)
 
-async def show_home(message: Message, uid: int, *, with_media: bool = False):
+async def show_home(message: Message, uid: int, *, with_media: bool = True):
     lang = lang_of(uid)
     app_url = os.getenv("WEBAPP_URL", "").strip()
     text = (
@@ -504,7 +510,7 @@ async def nav_lang_cb(call: CallbackQuery, state: FSMContext):
     await safe_del(call.message)
     uid = call.from_user.id
     ensure_user(uid)
-    await call.message.answer(tr(lang_of(uid), "choose_lang"), reply_markup=lang_kb())
+    await send_media(call.message, "lang", tr(lang_of(uid), "choose_lang"), lang_kb())
     await call.answer()
 
 @router.callback_query(F.data.startswith("lang_"))
