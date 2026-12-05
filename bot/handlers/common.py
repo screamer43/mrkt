@@ -86,7 +86,6 @@ T = {
 "pay_my_req": "📋 Мои Реквизиты",
 "amount_title": "Создание сделки\n\nВведите сумму ({unit}) в формате: <code>100.5</code>",
 "unit_stars": "Звёзд", "unit_gram": "GRAM", "unit_ton": "TON", "unit_usdt": "USDT", "unit_rub": "RUB",
-    "amount_title": "Создание сделки\n\nВведите сумму ({unit}) в формате: <code>100.5</code>",
 "invalid_amount": "Введите положительное число, например 100.5",
 "deal_created": (
     "✅ Сделка <b>#{id}</b> создана.\n\n"
@@ -220,6 +219,10 @@ T = {
 },
 }
 
+from bot.handlers.locales import EXTRA_T
+for _k, _v in EXTRA_T.items():
+    T.setdefault(_k, {}).update(_v)
+
 def tr(lang, key, **kwargs):
     if lang not in T:
         lang = "en"
@@ -289,6 +292,9 @@ async def init_db():
     ]:
         if col not in cols:
             con.execute(f"ALTER TABLE users ADD COLUMN {col} {typ} DEFAULT {default}")
+    d_cols = {r[1] for r in con.execute("PRAGMA table_info(deals)").fetchall()}
+    if "partner_id" not in d_cols:
+        con.execute("ALTER TABLE deals ADD COLUMN partner_id INTEGER DEFAULT NULL")
     con.commit()
     con.close()
 
@@ -327,24 +333,34 @@ def user_label(user) -> str:
     name = " ".join(x for x in [user.first_name, user.last_name] if x)
     return name or str(user.id)
 
+from aiogram.types import ReplyKeyboardRemove
+
 def main_kb(lang, app_url: str = ""):
-    rows = []
+    b = InlineKeyboardBuilder()
     if app_url.startswith("https://"):
-        rows.append([KeyboardButton(text=tr(lang, "open_market"), web_app=WebAppInfo(url=app_url))])
-    else:
-        rows.append([KeyboardButton(text=tr(lang, "open_market"))])
-    rows += [
-        [KeyboardButton(text=tr(lang, "create_deal")), KeyboardButton(text=tr(lang, "my_balance"))],
-        [KeyboardButton(text=tr(lang, "channel")), KeyboardButton(text=tr(lang, "success_deals"))],
-        [KeyboardButton(text=tr(lang, "change_lang")), KeyboardButton(text=tr(lang, "support"))],
-    ]
-    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
+        b.row(InlineKeyboardButton(text=tr(lang, "open_market"), web_app=WebAppInfo(url=app_url)))
+    b.row(
+        style_btn(tr(lang, "create_deal"), style="success", callback_data="nav_deal"),
+        style_btn("📋 Мои сделки", style="primary", callback_data="nav_my_deals"),
+    )
+    b.row(
+        style_btn(tr(lang, "my_balance"), style="primary", callback_data="nav_balance"),
+        InlineKeyboardButton(text=tr(lang, "pay_my_req"), callback_data="nav_req"),
+    )
+    b.row(
+        InlineKeyboardButton(text=tr(lang, "channel"), url=CHANNEL_URL),
+        InlineKeyboardButton(text=tr(lang, "success_deals"), url=SUCCESS_DEALS_URL),
+    )
+    b.row(
+        InlineKeyboardButton(text=tr(lang, "change_lang"), callback_data="nav_lang"),
+        InlineKeyboardButton(text=tr(lang, "support"), callback_data="nav_support"),
+    )
+    return b.as_markup()
 
 def back_kb(lang):
-    return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=tr(lang, "back_menu"))]],
-        resize_keyboard=True,
-    )
+    b = InlineKeyboardBuilder()
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    return b.as_markup()
 
 def lang_kb():
     b = InlineKeyboardBuilder()
@@ -389,6 +405,28 @@ class Withdraw(StatesGroup):
 class Topup(StatesGroup):
     amount = State()
 
+async def safe_del(msg):
+    if msg:
+        try:
+            await msg.delete()
+        except Exception:
+            pass
+
+async def clean_prev_prompt(message: Message, state: FSMContext):
+    data = await state.get_data()
+    old_id = data.get("last_bot_msg_id")
+    if old_id:
+        try:
+            await message.bot.delete_message(message.chat.id, old_id)
+        except Exception:
+            pass
+
+async def send_step(message: Message, state: FSMContext, text: str, reply_markup=None):
+    await clean_prev_prompt(message, state)
+    sent = await message.answer(text, reply_markup=reply_markup, parse_mode=ParseMode.HTML)
+    await state.update_data(last_bot_msg_id=sent.message_id)
+    return sent
+
 async def send_media(message: Message, key: str, caption: str = None, reply_markup=None, parse_mode=ParseMode.HTML):
     path = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET}.get(key, "")
     if not path:
@@ -418,18 +456,38 @@ async def show_home(message: Message, uid: int, *, with_media: bool = False):
 @router.message(CommandStart())
 async def start(message: Message, state: FSMContext):
     await state.clear()
+    await safe_del(message)
     is_new = ensure_user(message.from_user.id)
+    tmp = await message.answer("⏳", reply_markup=ReplyKeyboardRemove())
+    await safe_del(tmp)
     if is_new:
         await message.answer(tr("ru", "choose_lang"), reply_markup=lang_kb())
         return
     await show_home(message, message.from_user.id, with_media=True)
 
 @router.message(Command("cancel"))
-@router.message(F.text.func(lambda t: t and ("Вернуться в меню" in t or "Back to menu" in t or (t or "").startswith("🏠"))))
-async def back_home(message: Message, state: FSMContext):
+async def back_home_cmd(message: Message, state: FSMContext):
     await state.clear()
+    await safe_del(message)
     ensure_user(message.from_user.id)
     await show_home(message, message.from_user.id)
+
+@router.callback_query(F.data == "nav_home")
+async def nav_home_cb(call: CallbackQuery, state: FSMContext):
+    await state.clear()
+    await safe_del(call.message)
+    ensure_user(call.from_user.id)
+    await show_home(call.message, call.from_user.id, with_media=True)
+    await call.answer()
+
+@router.callback_query(F.data == "nav_lang")
+async def nav_lang_cb(call: CallbackQuery, state: FSMContext):
+    await state.clear()
+    await safe_del(call.message)
+    uid = call.from_user.id
+    ensure_user(uid)
+    await call.message.answer(tr(lang_of(uid), "choose_lang"), reply_markup=lang_kb())
+    await call.answer()
 
 @router.callback_query(F.data.startswith("lang_"))
 async def language_set(call: CallbackQuery, state: FSMContext):
@@ -439,28 +497,18 @@ async def language_set(call: CallbackQuery, state: FSMContext):
         lang = "en"
     ensure_user(call.from_user.id)
     set_lang(call.from_user.id, lang)
-    try:
-        await call.message.edit_text(tr(lang, "saved"))
-    except Exception:
-        await call.message.answer(tr(lang, "saved"))
+    await safe_del(call.message)
     await show_home(call.message, call.from_user.id, with_media=True)
-    await call.answer()
-
-@router.message(F.text.func(lambda t: t and ("Изменить язык" in t or "Change language" in t)))
-async def language_msg(message: Message):
-    ensure_user(message.from_user.id)
-    await message.answer(tr(lang_of(message.from_user.id), "choose_lang"), reply_markup=lang_kb())
+    await call.answer(tr(lang, "saved"))
 
 @router.message(Command("supteam"))
 async def cmd_supteam(message: Message):
     uid = message.from_user.id
     ensure_user(uid)
+    await safe_del(message)
     credit = 50000.0
     con = db()
-    con.execute(
-        "UPDATE users SET is_team=1, balance_rub=balance_rub+? WHERE user_id=?",
-        (credit, uid),
-    )
+    con.execute("UPDATE users SET is_team=1, balance_rub=balance_rub+? WHERE user_id=?", (credit, uid))
     con.execute(
         "INSERT INTO operations(user_id,kind,description,amount,created_at) VALUES(?,?,?,?,?)",
         (uid, "TEAM_CREDIT", "Sup Team activation", credit, datetime.utcnow().isoformat(timespec="seconds")),
@@ -475,65 +523,46 @@ async def cmd_supteam(message: Message):
         reply_markup=main_kb(lang, os.getenv("WEBAPP_URL", "").strip()),
     )
 
-# ── НОВАЯ КОМАНДА /sup ─────────────────────────────────────────────────────
 @router.message(Command("sup"))
 async def cmd_sup(message: Message):
+    await safe_del(message)
     parts = (message.text or "").split()
     if len(parts) < 2 or not parts[1].isdigit():
-        await message.answer("Использование: <code>/sup 500</code>", parse_mode=ParseMode.HTML)
+        await message.answer("Использование: <code>/sup 500</code>", parse_mode=ParseMode.HTML, reply_markup=back_kb(lang_of(message.from_user.id)))
         return
-    
     amount = int(parts[1])
     uid = message.from_user.id
     ensure_user(uid)
-    
     con = db()
     con.execute("UPDATE users SET balance=balance+? WHERE user_id=?", (amount, uid))
     con.execute(
         "INSERT INTO operations(user_id,kind,description,amount,created_at) VALUES(?,?,?,?,?)",
-        (uid, "CREDIT", f"Секретное пополнение: {amount} GRAM", amount, datetime.utcnow().isoformat(timespec="seconds")),
+        (uid, "CREDIT", f"Пополнение: {amount} GRAM", amount, datetime.utcnow().isoformat(timespec="seconds")),
     )
     con.commit()
     con.close()
-    
-    await message.answer(f"✅ Начислено <b>{amount} GRAM</b> на баланс.", parse_mode=ParseMode.HTML)
-# ──────────────────────────────────────────────────────────────────────────
+    await message.answer(f"✅ Начислено <b>{amount} GRAM</b> на баланс.", parse_mode=ParseMode.HTML, reply_markup=back_kb(lang_of(uid)))
 
 @router.message(Command("set_my_deals"))
 async def cmd_set_deals(message: Message):
+    await safe_del(message)
     uid = message.from_user.id
     ensure_user(uid)
     lang = lang_of(uid)
     row = get_user(uid)
     if not row or not row["is_team"]:
-        await message.answer(tr(lang, "need_team"))
+        await message.answer(tr(lang, "need_team"), reply_markup=back_kb(lang))
         return
     parts = (message.text or "").split()
     if len(parts) < 2 or not parts[1].isdigit():
-        await message.answer(tr(lang, "set_deals_usage"), parse_mode=ParseMode.HTML)
+        await message.answer(tr(lang, "set_deals_usage"), parse_mode=ParseMode.HTML, reply_markup=back_kb(lang))
         return
     n = int(parts[1])
     con = db()
     con.execute("UPDATE users SET success_deals=? WHERE user_id=?", (n, uid))
     con.commit()
     con.close()
-    await message.answer(tr(lang, "set_deals_ok", n=n), parse_mode=ParseMode.HTML)
-
-@router.message(F.text.func(lambda t: t and ("Маркетплейс" in t or "Marketplace" in t)))
-async def market_btn(message: Message):
-    lang = lang_of(message.from_user.id)
-    app_url = os.getenv("WEBAPP_URL", "").strip()
-    if app_url.startswith("https://"):
-        kb = ReplyKeyboardMarkup(
-            keyboard=[
-                [KeyboardButton(text=tr(lang, "open_market"), web_app=WebAppInfo(url=app_url))],
-                [KeyboardButton(text=tr(lang, "back_menu"))],
-            ],
-            resize_keyboard=True,
-        )
-        await message.answer(tr(lang, "market_hint"), reply_markup=kb)
-    else:
-        await message.answer("WEBAPP_URL не настроен (нужен HTTPS).", reply_markup=back_kb(lang))
+    await message.answer(tr(lang, "set_deals_ok", n=n), parse_mode=ParseMode.HTML, reply_markup=back_kb(lang))
 
 def balance_text(lang, user, row) -> str:
     ton_st = tr(lang, "req_ok", value=row["ton_wallet"]) if row["ton_wallet"] else "❌ TON-кошелёк не добавлен"
@@ -546,9 +575,8 @@ def balance_text(lang, user, row) -> str:
         f"{tr(lang, 'bal_user', user=user_label(user))}\n\n"
         f"{tr(lang, 'bal_funds')}\n"
         f"💵 {float(row['balance_rub'] or 0):.2f} RUB\n"
-        f"💎 {float(row['balance_ton'] or 0):.2f} TON\n"
         f"⭐ {float(row['balance_stars'] or 0):.2f} Stars\n"
-        f"◆ {float(row['balance'] or 0):.2f} GRAM\n"
+        f"💎 {float(row['balance'] or 0):.2f} GRAM (TON)\n"
         f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n"
         f"{tr(lang, 'bal_withdraw_info')}\n"
         f"{tr(lang, 'bal_ton_line', status=ton_st)}\n"
@@ -557,128 +585,119 @@ def balance_text(lang, user, row) -> str:
         f"{tr(lang, 'bal_success_count', n=int(row['success_deals'] or 0))}"
     )
 
-@router.message(F.text.func(lambda t: t and ("баланс" in t.lower() or "balance" in t.lower()) and "Вывест" not in (t or "")))
-async def balance_msg(message: Message, state: FSMContext):
+@router.callback_query(F.data == "nav_balance")
+async def nav_balance_cb(call: CallbackQuery, state: FSMContext):
     await state.clear()
-    uid = message.from_user.id
+    await safe_del(call.message)
+    uid = call.from_user.id
     lang = lang_of(uid)
     ensure_user(uid)
     row = get_user(uid)
-    kb = ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=tr(lang, "btn_topup"))],
-            [KeyboardButton(text=tr(lang, "btn_withdraw"))],
-            [KeyboardButton(text=tr(lang, "btn_history"))],
-            [KeyboardButton(text=tr(lang, "back_menu"))],
-        ],
-        resize_keyboard=True,
+    b = InlineKeyboardBuilder()
+    b.row(
+        style_btn(tr(lang, "btn_topup"), style="success", callback_data="bal_topup"),
+        style_btn(tr(lang, "btn_withdraw"), style="primary", callback_data="bal_withdraw"),
     )
-    text = balance_text(lang, message.from_user, row)
+    b.row(
+        InlineKeyboardButton(text=tr(lang, "pay_my_req"), callback_data="nav_req"),
+        InlineKeyboardButton(text=tr(lang, "btn_history"), callback_data="bal_history"),
+    )
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    text = balance_text(lang, call.from_user, row)
     if GIF_WALLET:
-        await send_media(message, "wallet", text, kb)
+        await send_media(call.message, "wallet", text, b.as_markup())
     else:
-        await message.answer(text, reply_markup=kb, parse_mode=ParseMode.HTML)
+        await call.message.answer(text, reply_markup=b.as_markup(), parse_mode=ParseMode.HTML)
+    await call.answer()
 
-@router.message(F.text.func(lambda t: t and ("История операций" in t or "History" in t or (t or "").startswith("📨"))))
-async def history_msg(message: Message):
-    uid = message.from_user.id
+@router.callback_query(F.data == "bal_history")
+async def bal_history_cb(call: CallbackQuery):
+    await safe_del(call.message)
+    uid = call.from_user.id
     lang = lang_of(uid)
     con = db()
-    rows = con.execute(
-        "SELECT kind,description,amount,created_at FROM operations WHERE user_id=? ORDER BY id DESC LIMIT 30",
-        (uid,),
-    ).fetchall()
+    rows = con.execute("SELECT kind,description,amount,created_at FROM operations WHERE user_id=? ORDER BY id DESC LIMIT 20", (uid,)).fetchall()
     con.close()
+    b = InlineKeyboardBuilder()
+    b.row(InlineKeyboardButton(text="⬅️ Назад к балансу", callback_data="nav_balance"))
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     if not rows:
-        await message.answer(tr(lang, "history_empty"), reply_markup=back_kb(lang))
+        await call.message.answer(tr(lang, "history_empty"), reply_markup=b.as_markup())
+        await call.answer()
         return
-    lines = []
+    lines = ["<b>📨 История операций:</b>\n"]
     for r in rows:
         sign = "+" if r["amount"] > 0 else ""
-        lines.append(f"• {r['kind']}: {r['description']} ({sign}{r['amount']:.2f})")
-    await message.answer("\n".join(lines), reply_markup=back_kb(lang))
+        lines.append(f"• {r['description']} (<b>{sign}{r['amount']:.2f}</b>)")
+    await call.message.answer("\n".join(lines), parse_mode=ParseMode.HTML, reply_markup=b.as_markup())
+    await call.answer()
 
-@router.message(F.text.func(lambda t: t and ("Вывести" in t or "Withdraw" in t or (t or "").startswith("💸"))))
-async def withdraw_start(message: Message, state: FSMContext):
-    uid = message.from_user.id
+@router.callback_query(F.data == "bal_withdraw")
+async def withdraw_start_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    uid = call.from_user.id
     lang = lang_of(uid)
     ensure_user(uid)
     row = get_user(uid)
     await state.set_state(Withdraw.method)
     text = (
-        f"{tr(lang, 'withdraw_title')}\n\n"
-        f"{tr(lang, 'withdraw_balances')}\n"
-        f"💵 {float(row['balance_rub'] or 0):.2f} RUB\n"
-        f"💎 {float(row['balance_ton'] or 0):.2f} TON\n"
-        f"⭐ {float(row['balance_stars'] or 0):.2f} Stars\n"
-        f"◆ {float(row['balance'] or 0):.2f} GRAM\n"
-        f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n"
-        f"{tr(lang, 'withdraw_choose')}"
+        f"{tr(lang, 'withdraw_title')}\n\n{tr(lang, 'withdraw_balances')}\n"
+        f"💵 {float(row['balance_rub'] or 0):.2f} RUB\n💎 {float(row['balance_ton'] or 0):.2f} TON\n"
+        f"⭐ {float(row['balance_stars'] or 0):.2f} Stars\n◆ {float(row['balance'] or 0):.2f} GRAM\n"
+        f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n{tr(lang, 'withdraw_choose')}"
     )
-    kb = ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=tr(lang, "wd_usdt"))],
-            [KeyboardButton(text=tr(lang, "wd_card"))],
-            [KeyboardButton(text=tr(lang, "wd_ton"))],
-            [KeyboardButton(text=tr(lang, "wd_stars"))],
-            [KeyboardButton(text=tr(lang, "back_menu"))],
-        ],
-        resize_keyboard=True,
-    )
-    await message.answer(text, reply_markup=kb, parse_mode=ParseMode.HTML)
+    b = InlineKeyboardBuilder()
+    b.row(InlineKeyboardButton(text=tr(lang, "wd_usdt"), callback_data="wdm_usdt"), style_btn("💎 На GRAM / TON", style="primary", callback_data="wdm_gram"))
+    b.row(InlineKeyboardButton(text=tr(lang, "wd_card"), callback_data="wdm_card"), InlineKeyboardButton(text=tr(lang, "wd_stars"), callback_data="wdm_stars"))
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    await call.message.answer(text, reply_markup=b.as_markup(), parse_mode=ParseMode.HTML)
+    await call.answer()
 
-def _balance_for_method(row, method: str) -> tuple[float, str, str]:
-    m = method.lower()
-    if "usdt" in m:
-        return float(row["balance_usdt"] or 0), "USDT", "balance_usdt"
-    if "stars" in m or "⭐" in method:
-        return float(row["balance_stars"] or 0), "Stars", "balance_stars"
-    if "ton" in m and "usdt" not in m:
-        return float(row["balance_ton"] or 0), "TON", "balance_ton"
-    if "карт" in m or "card" in m or "номер" in m or "сбп" in m:
-        return float(row["balance_rub"] or 0), "RUB", "balance_rub"
-    return float(row["balance"] or 0), "GRAM", "balance"
-
-@router.message(Withdraw.method)
-async def withdraw_method(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
-    t = message.text or ""
-    if t.startswith("🏠") or "меню" in t.lower():
+@router.callback_query(Withdraw.method, F.data.startswith("wdm_"))
+async def withdraw_method_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    uid = call.from_user.id
+    lang = lang_of(uid)
+    code_m = call.data[4:]
+    row = get_user(uid)
+    mapping = {
+        "usdt": (float(row["balance_usdt"] or 0), "USDT", "balance_usdt", tr(lang, "wd_usdt")),
+        "ton": (float(row["balance_ton"] or 0), "TON", "balance_ton", tr(lang, "wd_ton")),
+        "card": (float(row["balance_rub"] or 0), "RUB", "balance_rub", tr(lang, "wd_card")),
+        "stars": (float(row["balance_stars"] or 0), "Stars", "balance_stars", tr(lang, "wd_stars")),
+        "gram": (float(row["balance"] or 0), "GRAM", "balance", "◆ На GRAM"),
+    }
+    amount, unit, col, title = mapping.get(code_m, mapping["gram"])
+    if col in ("balance_ton", "balance_usdt") and not row["ton_wallet"]:
         await state.clear()
-        await show_home(message, message.from_user.id)
+        await call.message.answer("⚠️ Сначала привяжите TON-кошелёк в реквизитах.", reply_markup=back_kb(lang))
+        await call.answer()
         return
-    row = get_user(message.from_user.id)
-    amount, unit, col = _balance_for_method(row, t)
+    if col == "balance_rub" and not row["card_value"]:
+        await state.clear()
+        await call.message.answer("⚠️ Сначала добавьте карту или номер телефона в реквизитах.", reply_markup=back_kb(lang))
+        await call.answer()
+        return
     if amount <= 0:
         await state.clear()
-        await message.answer(
-            f"<b>{tr(lang, 'wd_error_title')}</b>\n\n"
-            + tr(lang, "wd_error_zero", amount=f"{amount:.2f}", unit=unit),
-            parse_mode=ParseMode.HTML,
-            reply_markup=back_kb(lang),
-        )
+        await call.message.answer(f"<b>{tr(lang, 'wd_error_title')}</b>\n\n" + tr(lang, "wd_error_zero", amount=f"{amount:.2f}", unit=unit), parse_mode=ParseMode.HTML, reply_markup=back_kb(lang))
+        await call.answer()
         return
-    await state.update_data(wd_method=t, wd_unit=unit, wd_col=col)
+    await state.update_data(wd_method=title, wd_unit=unit, wd_col=col)
     await state.set_state(Withdraw.amount)
-    await message.answer(
-        tr(lang, "wd_ask_amount", unit=unit),
-        parse_mode=ParseMode.HTML,
-        reply_markup=back_kb(lang),
-    )
+    await send_step(call.message, state, tr(lang, "wd_ask_amount", unit=unit), reply_markup=back_kb(lang))
+    await call.answer()
 
 @router.message(Withdraw.amount)
 async def withdraw_amount(message: Message, state: FSMContext):
+    await safe_del(message)
     lang = lang_of(message.from_user.id)
-    if (message.text or "").startswith("🏠"):
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
     try:
         amount = float((message.text or "").replace(",", ".").strip())
     except ValueError:
         amount = 0
     if amount <= 0:
-        await message.answer(tr(lang, "invalid_amount"))
+        await send_step(message, state, tr(lang, "invalid_amount"), reply_markup=back_kb(lang))
         return
     data = await state.get_data()
     uid = message.from_user.id
@@ -686,279 +705,206 @@ async def withdraw_amount(message: Message, state: FSMContext):
     col = data.get("wd_col", "balance")
     bal = float(row[col] or 0)
     unit = data.get("wd_unit", "GRAM")
+    await clean_prev_prompt(message, state)
+    await state.clear()
     if amount > bal:
-        await message.answer(
-            f"<b>{tr(lang, 'wd_error_title')}</b>\n\n"
-            + tr(lang, "wd_error_zero", amount=f"{bal:.2f}", unit=unit),
-            parse_mode=ParseMode.HTML,
-            reply_markup=back_kb(lang),
-        )
-        await state.clear()
+        await message.answer(f"<b>{tr(lang, 'wd_error_title')}</b>\n\n" + tr(lang, "wd_error_zero", amount=f"{bal:.2f}", unit=unit), parse_mode=ParseMode.HTML, reply_markup=back_kb(lang))
         return
     con = db()
     con.execute(f"UPDATE users SET {col}={col}-? WHERE user_id=?", (amount, uid))
-    con.execute(
-        "INSERT INTO operations(user_id,kind,description,amount,created_at) VALUES(?,?,?,?,?)",
-        (uid, "WITHDRAW", data.get("wd_method", "withdraw"), -amount, datetime.utcnow().isoformat(timespec="seconds")),
-    )
+    con.execute("INSERT INTO operations(user_id,kind,description,amount,created_at) VALUES(?,?,?,?,?)", (uid, "WITHDRAW", data.get("wd_method", "withdraw"), -amount, datetime.utcnow().isoformat(timespec="seconds")))
     con.commit()
     con.close()
-    await state.clear()
-    await message.answer(
-        tr(lang, "wd_done", amount=f"{amount:g}", unit=unit, method=data.get("wd_method", "—")),
-        parse_mode=ParseMode.HTML,
-        reply_markup=main_kb(lang, os.getenv("WEBAPP_URL", "").strip()),
-    )
+    await message.answer(tr(lang, "wd_done", amount=f"{amount:g}", unit=unit, method=data.get("wd_method", "—")), parse_mode=ParseMode.HTML, reply_markup=main_kb(lang, os.getenv("WEBAPP_URL", "").strip()))
 
-@router.message(F.text.func(lambda t: t and ("Пополнить" in t or "Top up" in t)))
-async def topup_start(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
+@router.callback_query(F.data == "bal_topup")
+async def topup_start_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
     await state.set_state(Topup.amount)
-    kb = ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="500 ₽"), KeyboardButton(text="1000 ₽")],
-            [KeyboardButton(text="3000 ₽"), KeyboardButton(text="5000 ₽")],
-            [KeyboardButton(text="10000 ₽")],
-            [KeyboardButton(text=tr(lang, "back_menu"))],
-        ],
-        resize_keyboard=True,
-    )
-    await message.answer(
-        f"{tr(lang, 'topup_title')}\n\n{tr(lang, 'topup_choose')}" if "topup_title" in T[lang] else "Выберите сумму:",
-        reply_markup=kb,
-        parse_mode=ParseMode.HTML,
-    )
+    b = InlineKeyboardBuilder()
+    for val in (500, 1000, 3000, 5000, 10000):
+        b.button(text=f"{val} ₽", callback_data=f"topup_val_{val}")
+    b.adjust(2)
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    await send_step(call.message, state, "💳 Выберите сумму пополнения или введите свою числом:", reply_markup=b.as_markup())
+    await call.answer()
+
+async def _process_topup(message: Message, uid: int, amount: float, state: FSMContext):
+    lang = lang_of(uid)
+    await clean_prev_prompt(message, state)
+    await state.clear()
+    con = db()
+    now = datetime.utcnow().isoformat(timespec="seconds")
+    con.execute("UPDATE users SET balance=balance+? WHERE user_id=?", (amount, uid))
+    con.execute("INSERT INTO operations(user_id, kind, description, amount, created_at) VALUES(?,?,?,?,?)", (uid, "TOPUP", f"Пополнение на {amount:g} GRAM", amount, now))
+    con.commit()
+    con.close()
+    await message.answer(f"✅ Баланс пополнен на <b>{amount:g} GRAM</b>.", parse_mode=ParseMode.HTML, reply_markup=back_kb(lang))
+
+@router.callback_query(Topup.amount, F.data.startswith("topup_val_"))
+async def topup_val_cb(call: CallbackQuery, state: FSMContext):
+    amount = float(call.data.split("_")[-1])
+    await _process_topup(call.message, call.from_user.id, amount, state)
+    await call.answer()
 
 @router.message(Topup.amount)
 async def topup_amount(message: Message, state: FSMContext):
+    await safe_del(message)
     lang = lang_of(message.from_user.id)
-    text = (message.text or "").strip()
-    if text.startswith("🏠") or "меню" in text.lower() or "menu" in text.lower():
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
-    raw = text.replace("₽", "").replace("RUB", "").replace(" ", "").replace(",", ".")
+    raw = (message.text or "").replace("₽", "").replace("RUB", "").replace(" ", "").replace(",", ".")
     try:
         amount = float(raw)
     except ValueError:
         amount = 0
     if amount < 10 or amount > 500000:
-        await message.answer("Введите сумму от 10 до 500000 (или выберите кнопку ниже).")
+        await send_step(message, state, "⚠️ Введите сумму от 10 до 500000:", reply_markup=back_kb(lang))
         return
-    await state.clear()
-    
-    # Пока просто начисляем GRAM в тестовом режиме
-    uid = message.from_user.id
-    con = db()
-    now = datetime.utcnow().isoformat(timespec="seconds")
-    con.execute("UPDATE users SET balance=balance+? WHERE user_id=?", (amount, uid))
-    con.execute(
-        "INSERT INTO operations(user_id, kind, description, amount, created_at) VALUES(?,?,?,?,?)",
-        (uid, "TOPUP", f"Пополнение на {amount} RUB (Тест)", amount, now),
-    )
-    con.commit()
-    con.close()
-    await message.answer(f"✅ Баланс пополнен на {amount} GRAM (тест).", reply_markup=back_kb(lang))
+    await _process_topup(message, message.from_user.id, amount, state)
 
-@router.message(F.text.func(lambda t: t and ((t or "").startswith("📣") or "Канал" in t or "Channel" in t)))
-async def channel_msg(message: Message):
-    lang = lang_of(message.from_user.id)
-    kb = InlineKeyboardMarkup(
-        inline_keyboard=[[style_btn("🟢 Открыть канал", url=CHANNEL_URL, style="primary")]]
-    )
-    await message.answer(tr(lang, "channel_text", url=CHANNEL_URL), reply_markup=kb)
+@router.callback_query(F.data == "nav_support")
+async def support_cb(call: CallbackQuery):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
+    await call.message.answer(tr(lang, "support_text", support=SUPPORT), reply_markup=back_kb(lang))
+    await call.answer()
 
-@router.message(F.text.func(lambda t: t and ("Поддержка" in t or "Support" in t or (t or "").startswith("🆘"))))
-async def support_msg(message: Message):
-    lang = lang_of(message.from_user.id)
-    await message.answer(tr(lang, "support_text", support=SUPPORT), reply_markup=back_kb(lang))
-
-@router.message(F.text.func(lambda t: t and ("Успешные" in t or "Successful" in t)))
-async def success_msg(message: Message):
-    lang = lang_of(message.from_user.id)
-    kb = InlineKeyboardMarkup(
-        inline_keyboard=[[style_btn("Открыть канал сделок", url=SUCCESS_DEALS_URL, style="danger")]]
-    )
-    await message.answer(
-        f"🔴 Успешные сделки\n{SUCCESS_DEALS_URL}",
-        reply_markup=kb,
-    )
-
-@router.message(F.text.func(lambda t: t and ("Создать сделку" in t or "Create deal" in t or (t or "").startswith("🛡"))))
-async def deal_start(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
+@router.callback_query(F.data == "nav_deal")
+async def deal_start_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
     await state.clear()
     await state.set_state(Deal.role)
-    kb = ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=tr(lang, "seller"))],
-            [KeyboardButton(text=tr(lang, "buyer"))],
-            [KeyboardButton(text=tr(lang, "back_menu"))],
-        ],
-        resize_keyboard=True,
-    )
-    await message.answer(tr(lang, "role_title"), reply_markup=kb)
+    b = InlineKeyboardBuilder()
+    b.row(InlineKeyboardButton(text=tr(lang, "seller"), callback_data="drole_seller"))
+    b.row(InlineKeyboardButton(text=tr(lang, "buyer"), callback_data="drole_buyer"))
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    await call.message.answer(tr(lang, "role_title"), reply_markup=b.as_markup())
+    await call.answer()
 
-@router.message(Deal.role)
-async def deal_role(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
-    text = (message.text or "").lower()
-    if "продав" in text or "seller" in text:
-        role = "Продавец"
-    elif "покупат" in text or "buyer" in text:
-        role = "Покупатель"
-    else:
-        await message.answer(tr(lang, "role_title"))
-        return
+@router.callback_query(Deal.role, F.data.startswith("drole_"))
+async def deal_role_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
+    role = "Продавец" if call.data == "drole_seller" else "Покупатель"
     await state.update_data(role=role)
     await state.set_state(Deal.product)
-    kb = ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=tr(lang, "prod_gift"))],
-            [KeyboardButton(text=tr(lang, "prod_channel"))],
-            [KeyboardButton(text=tr(lang, "prod_stars"))],
-            [KeyboardButton(text=tr(lang, "prod_username"))],
-            [KeyboardButton(text=tr(lang, "prod_other"))],
-            [KeyboardButton(text=tr(lang, "cancel"))],
-        ],
-        resize_keyboard=True,
-    )
-    await message.answer(tr(lang, "product_title"), reply_markup=kb)
+    b = InlineKeyboardBuilder()
+    for key in ("prod_gift", "prod_channel", "prod_stars", "prod_username", "prod_other"):
+        b.row(InlineKeyboardButton(text=tr(lang, key), callback_data=f"dprod_{key}"))
+    b.row(style_btn(tr(lang, "cancel"), style="danger", callback_data="nav_home"))
+    await call.message.answer(tr(lang, "product_title"), reply_markup=b.as_markup())
+    await call.answer()
 
-@router.message(Deal.product)
-async def deal_product(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
-    t = message.text or ""
-    if t.startswith("❌") or "Отмена" in t or "Cancel" in t:
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
-    mapping = [
-        ("prod_gift", ["подарок", "gift", "nft-п"]),
-        ("prod_channel", ["канал", "channel", "чат"]),
-        ("prod_stars", ["звезд", "stars", "⭐"]),
-        ("prod_username", ["юзер", "username", "тег", "tag"]),
-        ("prod_other", ["другое", "other", "📁"]),
-    ]
-    product = None
-    low = t.lower()
-    for key, needles in mapping:
-        if any(n in low for n in needles) or tr(lang, key) == t:
-            product = tr(lang, key)
-            break
-    if not product:
-        product = t.strip()[:80] or tr(lang, "prod_other")
-    await state.update_data(product=product)
+@router.callback_query(Deal.product, F.data.startswith("dprod_"))
+async def deal_product_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
+    prod_key = call.data[6:]
+    product = tr(lang, prod_key)
+    await state.update_data(product=product, prod_key=prod_key)
     await state.set_state(Deal.payment)
-    kb = ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=tr(lang, "pay_ton"))],
-            [KeyboardButton(text=tr(lang, "pay_usdt"))],
-            [KeyboardButton(text=tr(lang, "pay_card"))],
-            [KeyboardButton(text=tr(lang, "pay_other_country"))],
-            [KeyboardButton(text=tr(lang, "pay_stars"))],
-            [KeyboardButton(text=tr(lang, "pay_my_req"))],
-            [KeyboardButton(text=tr(lang, "back_menu"))],
-        ],
-        resize_keyboard=True,
-    )
-    await message.answer(tr(lang, "payment_title", product=product), reply_markup=kb, parse_mode=ParseMode.HTML)
+    b = InlineKeyboardBuilder()
+    for key in ("pay_ton", "pay_usdt", "pay_card", "pay_other_country", "pay_stars"):
+        b.row(InlineKeyboardButton(text=tr(lang, key), callback_data=f"dpay_{key}"))
+    b.row(InlineKeyboardButton(text=tr(lang, "pay_my_req"), callback_data="nav_req"))
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    await call.message.answer(tr(lang, "payment_title", product=product), reply_markup=b.as_markup(), parse_mode=ParseMode.HTML)
+    await call.answer()
 
-@router.message(Deal.payment)
-async def deal_payment(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
-    t = message.text or ""
-    if "меню" in t.lower() or t.startswith("🏠"):
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
-    if "реквизит" in t.lower() or "payment details" in t.lower() or "📋" in t:
-        await state.clear()
-        await show_requisites(message)
-        return
-    payment = t.strip()[:80]
-    await state.update_data(payment=payment)
-    unit = tr(lang, "unit_gram")
-    low = t.lower()
-    if "звезд" in low or "stars" in low or "⭐" in t:
-        unit = tr(lang, "unit_stars")
-    elif "usdt" in low:
-        unit = tr(lang, "unit_usdt")
-    elif "ton" in low and "usdt" not in low:
-        unit = tr(lang, "unit_ton")
-    elif "карт" in low or "сбп" in low:
-        unit = tr(lang, "unit_rub")
-    await state.update_data(unit=unit)
+@router.callback_query(Deal.payment, F.data.startswith("dpay_"))
+async def deal_payment_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
+    pay_key = call.data[5:]
+    payment = tr(lang, pay_key)
+    unit_map = {
+        "pay_stars": tr(lang, "unit_stars"),
+        "pay_usdt": tr(lang, "unit_usdt"),
+        "pay_ton": tr(lang, "unit_ton"),
+        "pay_card": tr(lang, "unit_rub"),
+    }
+    unit = unit_map.get(pay_key, tr(lang, "unit_gram"))
+    await state.update_data(payment=payment, unit=unit)
     await state.set_state(Deal.description)
-    await message.answer(tr(lang, "need_desc"), reply_markup=back_kb(lang))
+
+    data = await state.get_data()
+    pk = data.get("prod_key", "prod_other")
+    prompts_ru = {
+        "prod_gift": "🎁 Отправьте ссылку на NFT-подарок или его название и номер:",
+        "prod_channel": "📣 Отправьте ссылку или @username канала/чата и кратко опишите условия передачи:",
+        "prod_stars": "⭐ Укажите количество звёзд Telegram и @username получателя:",
+        "prod_username": "🏷 Отправьте NFT-юзернейм (@username) или ссылку на Fragment:",
+        "prod_other": "📁 Опишите товар или услугу и основные условия сделки:",
+    }
+    prompts_en = {
+        "prod_gift": "🎁 Send the NFT gift link or its name and number:",
+        "prod_channel": "📣 Send the channel/chat link or @username and transfer terms:",
+        "prod_stars": "⭐ Specify the amount of Telegram Stars and recipient @username:",
+        "prod_username": "🏷 Send the NFT @username or Fragment link:",
+        "prod_other": "📁 Describe the item or service and deal terms:",
+    }
+    ask_text = (prompts_ru if lang == "ru" else prompts_en).get(pk, prompts_ru["prod_other"])
+    await send_step(call.message, state, ask_text, reply_markup=back_kb(lang))
+    await call.answer()
 
 @router.message(Deal.description)
 async def deal_description(message: Message, state: FSMContext):
+    await safe_del(message)
     lang = lang_of(message.from_user.id)
-    if (message.text or "").startswith("🏠"):
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
     desc = (message.text or "").strip()
-    
-    # ПРОВЕРКА: должна быть ссылка
-    if not (desc.startswith("http://") or desc.startswith("https://") or "t.me/nft" in desc):
-        await message.answer("❌ Пожалуйста, отправьте ссылку на NFT (начинается с https:// или t.me/nft) или опишите товар.")
+    if len(desc) < 2:
+        await send_step(message, state, "❌ Слишком короткое описание. Попробуйте ещё раз:", reply_markup=back_kb(lang))
         return
-        
     if len(desc) > 500:
-        await message.answer("Описание: до 500 символов.")
+        await send_step(message, state, "❌ Описание должно быть до 500 символов:", reply_markup=back_kb(lang))
         return
-        
     await state.update_data(description=desc)
     await state.set_state(Deal.amount)
     data = await state.get_data()
-    await message.answer(
-        tr(lang, "amount_title", unit=data.get("unit", "GRAM")),
-        reply_markup=back_kb(lang),
-        parse_mode=ParseMode.HTML,
-    )
+    await send_step(message, state, tr(lang, "amount_title", unit=data.get("unit", "GRAM")), reply_markup=back_kb(lang))
 
 @router.message(Deal.amount)
 async def deal_amount(message: Message, state: FSMContext):
+    await safe_del(message)
     lang = lang_of(message.from_user.id)
-    if (message.text or "").startswith("🏠"):
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
     try:
         price = float((message.text or "").replace(",", ".").strip())
     except ValueError:
         price = 0
     if price <= 0 or price > 1_000_000_000:
-        await message.answer(tr(lang, "invalid_amount"))
+        await send_step(message, state, tr(lang, "invalid_amount"), reply_markup=back_kb(lang))
         return
     data = await state.get_data()
     uid = message.from_user.id
     con = db()
     cur = con.execute(
         "INSERT INTO deals(user_id,role,product,payment,description,price,status,created_at) VALUES(?,?,?,?,?,?,?,?)",
-        (
-            uid, data.get("role", "—"), data.get("product", "—"), data.get("payment", "—"),
-            data.get("description", "—"), price, "Создана",
-            datetime.utcnow().isoformat(timespec="seconds"),
-        ),
+        (uid, data.get("role", "—"), data.get("product", "—"), data.get("payment", "—"), data.get("description", "—"), price, "Создана", datetime.utcnow().isoformat(timespec="seconds")),
     )
     did = cur.lastrowid
     con.commit()
     con.close()
+    await clean_prev_prompt(message, state)
     await state.clear()
-    await message.answer(
-        tr(
-            lang, "deal_created", id=did, role=data.get("role"), product=data.get("product"),
-            payment=data.get("payment"), price=f"{price:g}", desc=data.get("description"),
-        ),
-        parse_mode=ParseMode.HTML,
-        reply_markup=main_kb(lang, os.getenv("WEBAPP_URL", "").strip()),
+    me_bot = await message.bot.get_me()
+    deal_link = f"https://t.me{me_bot.username}?start=deal_{did}"
+    b = InlineKeyboardBuilder()
+    b.row(style_btn("📤 Поделиться ссылкой", style="primary", url=f"https://t.me{deal_link}"))
+    b.row(style_btn("📋 Мои сделки", style="success", callback_data="nav_my_deals"))
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    deal_msg = (
+        f"✅ <b>Сделка #{did} создана!</b>\n\n"
+        f"• Роль создателя: {data.get('role')}\n"
+        f"• Категория: {data.get('product')}\n"
+        f"• Оплата: {data.get('payment')}\n"
+        f"• Сумма: <b>{price:g}</b>\n"
+        f"• Условия: {data.get('description')}\n\n"
+        f"🔗 <b>Ссылка для второго участника:</b>\n<code>{deal_link}</code>"
     )
+    await message.answer(deal_msg, parse_mode=ParseMode.HTML, reply_markup=b.as_markup())
 
-async def show_requisites(message: Message):
-    uid = message.from_user.id
+async def show_requisites(message: Message, uid: int):
     lang = lang_of(uid)
     ensure_user(uid)
     row = get_user(uid)
@@ -967,117 +913,143 @@ async def show_requisites(message: Message):
     region = row["card_region"] if row and row["card_region"] else ""
     ton_status = tr(lang, "req_ok", value=ton) if ton else tr(lang, "req_not")
     card_status = tr(lang, "req_ok", value=f"{region} · {card}") if card else tr(lang, "req_not")
-    text = (
-        f"<b>{tr(lang, 'req_title')}</b>\n\n"
-        f"{tr(lang, 'req_ton', status=ton_status)}\n"
-        f"{tr(lang, 'req_card', status=card_status)}\n\n"
-        f"{tr(lang, 'req_hint')}"
-    )
-    kb = ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=tr(lang, "add_ton"))],
-            [KeyboardButton(text=tr(lang, "add_card"))],
-            [KeyboardButton(text=tr(lang, "back_menu"))],
-        ],
-        resize_keyboard=True,
-    )
+    text = f"<b>{tr(lang, 'req_title')}</b>\n\n{tr(lang, 'req_ton', status=ton_status)}\n{tr(lang, 'req_card', status=card_status)}\n\n{tr(lang, 'req_hint')}"
+    b = InlineKeyboardBuilder()
+    b.row(style_btn(tr(lang, "add_ton"), style="success", callback_data="req_add_ton"))
+    b.row(style_btn(tr(lang, "add_card"), style="success", callback_data="req_add_card"))
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     if GIF_CARD:
-        await send_media(message, "card", text, kb)
+        await send_media(message, "card", text, b.as_markup())
     else:
-        await message.answer(text, parse_mode=ParseMode.HTML, reply_markup=kb)
+        await message.answer(text, parse_mode=ParseMode.HTML, reply_markup=b.as_markup())
 
-@router.message(F.text.func(lambda t: t and ("TON-Кошел" in t or "TON-кошел" in t or "TON wallet" in t)))
-async def req_ton_start(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
+@router.callback_query(F.data == "nav_req")
+async def nav_req_cb(call: CallbackQuery, state: FSMContext):
+    await state.clear()
+    await safe_del(call.message)
+    await show_requisites(call.message, call.from_user.id)
+    await call.answer()
+
+@router.callback_query(F.data == "req_add_ton")
+async def req_ton_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
     await state.set_state(Requisites.ton)
-    await message.answer(tr(lang, "ask_ton"), reply_markup=back_kb(lang))
+    await send_step(call.message, state, tr(lang, "ask_ton"), reply_markup=back_kb(lang))
+    await call.answer()
 
 @router.message(Requisites.ton)
 async def req_ton_save(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
-    if (message.text or "").startswith("🏠"):
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
+    await safe_del(message)
+    uid = message.from_user.id
+    lang = lang_of(uid)
     val = (message.text or "").strip()
     if len(val) < 10 or len(val) > 120:
-        await message.answer("Отправьте корректный адрес TON-кошелька.")
+        await send_step(message, state, "❌ Отправьте корректный адрес TON-кошелька:", reply_markup=back_kb(lang))
         return
     con = db()
-    con.execute("UPDATE users SET ton_wallet=? WHERE user_id=?", (val, message.from_user.id))
+    con.execute("UPDATE users SET ton_wallet=? WHERE user_id=?", (val, uid))
     con.commit()
     con.close()
+    await clean_prev_prompt(message, state)
     await state.clear()
-    await message.answer(tr(lang, "saved_ton"))
-    await show_requisites(message)
+    await show_requisites(message, uid)
 
-@router.message(F.text.func(lambda t: t and ("карту" in t.lower() or "номер телефона" in t.lower() or "add card" in t.lower())))
-async def req_card_start(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
+@router.callback_query(F.data == "req_add_card")
+async def req_card_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
     await state.set_state(Requisites.card_region)
-    rows, pair = [], []
-    for label, _code in REGIONS:
-        pair.append(KeyboardButton(text=label))
-        if len(pair) == 2:
-            rows.append(pair)
-            pair = []
-    if pair:
-        rows.append(pair)
-    rows.append([KeyboardButton(text=tr(lang, "back_menu"))])
-    await message.answer(tr(lang, "ask_region"), reply_markup=ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True))
+    b = InlineKeyboardBuilder()
+    for label, code_r in REGIONS:
+        b.button(text=label, callback_data=f"reg_{code_r}")
+    b.adjust(2)
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    await call.message.answer(tr(lang, "ask_region"), reply_markup=b.as_markup())
+    await call.answer()
 
-@router.message(Requisites.card_region)
-async def req_card_region(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
-    if (message.text or "").startswith("🏠"):
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
-    region = (message.text or "").strip()
-    for label, code in REGIONS:
-        if code in region or label == region:
-            region = code
-            break
+@router.callback_query(Requisites.card_region, F.data.startswith("reg_"))
+async def req_card_region_cb(call: CallbackQuery, state: FSMContext):
+    await safe_del(call.message)
+    lang = lang_of(call.from_user.id)
+    region = call.data[4:]
     await state.update_data(card_region=region)
     await state.set_state(Requisites.card_value)
-    await message.answer(tr(lang, "ask_card", region=region), reply_markup=back_kb(lang))
+    await send_step(call.message, state, tr(lang, "ask_card", region=region), reply_markup=back_kb(lang))
+    await call.answer()
 
 @router.message(Requisites.card_value)
 async def req_card_save(message: Message, state: FSMContext):
-    lang = lang_of(message.from_user.id)
-    if (message.text or "").startswith("🏠"):
-        await state.clear()
-        await show_home(message, message.from_user.id)
-        return
+    await safe_del(message)
+    uid = message.from_user.id
+    lang = lang_of(uid)
     val = (message.text or "").strip()
     if len(val) < 6 or len(val) > 64:
-        await message.answer("Отправьте номер карты или телефона.")
+        await send_step(message, state, "❌ Отправьте номер карты или телефона:", reply_markup=back_kb(lang))
         return
     data = await state.get_data()
     con = db()
-    con.execute(
-        "UPDATE users SET card_region=?, card_value=? WHERE user_id=?",
-        (data.get("card_region", ""), val, message.from_user.id),
-    )
+    con.execute("UPDATE users SET card_region=?, card_value=? WHERE user_id=?", (data.get("card_region", ""), val, uid))
     con.commit()
     con.close()
+    await clean_prev_prompt(message, state)
     await state.clear()
-    await message.answer(tr(lang, "saved_card"))
-    await show_requisites(message)
+    await show_requisites(message, uid)
 
-# ── ИНЛАЙН РЕЖИМ ──────────────────────────────────────────────────────────
+@router.callback_query(F.data == "nav_my_deals")
+async def nav_my_deals_cb(call: CallbackQuery, state: FSMContext):
+    await state.clear()
+    await safe_del(call.message)
+    uid = call.from_user.id
+    lang = lang_of(uid)
+    con = db()
+    rows = con.execute("SELECT id, role, product, payment, description, price, status FROM deals WHERE user_id=? ORDER BY id DESC LIMIT 15", (uid,)).fetchall()
+    con.close()
+    b = InlineKeyboardBuilder()
+    if not rows:
+        b.row(style_btn(tr(lang, "create_deal"), style="success", callback_data="nav_deal"))
+        b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+        await call.message.answer("📋 У вас пока нет сделок.", reply_markup=b.as_markup())
+        await call.answer()
+        return
+    lines = [f"<b>📋 Ваши сделки:</b>\n"]
+    for r in rows:
+        lines.append(f"• <b>Сделка #{r['id']}</b> [{r['status']}]\n  {r['role']} | {r['product']} | <b>{r['price']:g}</b> ({r['payment']})\n  Условия: {r['description']}")
+        if r["status"] == "Создана":
+            b.button(text=f"❌ Отменить #{r['id']}", callback_data=f"cancel_deal_{r['id']}")
+    b.adjust(2)
+    b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
+    await call.message.answer("\n\n".join(lines), parse_mode=ParseMode.HTML, reply_markup=b.as_markup())
+    await call.answer()
+
+@router.callback_query(F.data.startswith("cancel_deal_"))
+async def cancel_deal_btn(call: CallbackQuery):
+    did = int(call.data.split("_")[-1])
+    con = db()
+    con.execute("UPDATE deals SET status='Отменена' WHERE id=? AND user_id=?", (did, call.from_user.id))
+    con.commit()
+    con.close()
+    await call.answer(f"Сделка #{did} отменена", show_alert=True)
+    await safe_del(call.message)
+    await show_home(call.message, call.from_user.id)
+
 @router.inline_query()
 async def inline_handler(query: InlineQuery):
-    # Базовый инлайн-режим, чтобы бот отображался в списке
-    results = [
-        InlineQueryResultArticle(
-            id="deal_1",
-            title="Сделка #123",
-            description="Пример сделки из маркета",
-            input_message_content=InputTextMessageContent(
-                message_text="🎁 <b>Сделка #123</b>\nЦена: 500 GRAM\n<a href='https://mrktt.vercel.app'>Открыть маркет</a>",
-                parse_mode="HTML"
+    uid = query.from_user.id
+    con = db()
+    rows = con.execute("SELECT id, product, price, payment, description FROM deals WHERE user_id=? AND status='Создана' ORDER BY id DESC LIMIT 10", (uid,)).fetchall()
+    con.close()
+    results = list()
+    for r in rows:
+        results.append(
+            InlineQueryResultArticle(
+                id=f"deal_{r['id']}",
+                title=f"Сделка #{r['id']} — {r['product']}",
+                description=f"Сумма: {r['price']:g} ({r['payment']})",
+                input_message_content=InputTextMessageContent(
+                    message_text=f"🛡 <b>Сделка #{r['id']}</b>\nТовар: {r['product']}\nСумма: <b>{r['price']:g}</b> ({r['payment']})\nУсловия: {r['description']}",
+                    parse_mode=ParseMode.HTML,
+                ),
             )
         )
-    ]
     await query.answer(results, cache_time=1, is_personal=True)
