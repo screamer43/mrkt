@@ -31,9 +31,9 @@ SUPPORT = os.getenv("SUPPORT_USERNAME", "Gift_Manger")
 CHANNEL_URL = os.getenv("CHANNEL_URL", "https://t.me/notcoin")
 SUCCESS_DEALS_URL = os.getenv("SUCCESS_DEALS_URL", "https://t.me/QxCoinB")
 START_BALANCE = float(os.getenv("DEMO_START_BALANCE", "1000"))
-GIF_WELCOME = os.getenv("GIF_WELCOME", "").strip()
-GIF_CARD = os.getenv("GIF_CARD", "").strip()
-GIF_WALLET = os.getenv("GIF_WALLET", "").strip()
+GIF_WELCOME = "CgACAgEAAxkBAAICxGsUV6074xKE_uCWKrYj04tK61wKAAJrCAACRZ6JRN3HM9W_du6UPQQ"
+GIF_CARD = "CgACAgEAAxkBAAICwmsUV6SNC7U5slqOiRndx3zVi_DgAALhCQACg5mJRMb8cQABTyc0nT0E"
+GIF_WALLET = "CgACAgEAAxkBAAICwGsUV5xy3be-xu0-jIqPHEI9tNn8AAJsCAACRZ6JRBiKuclrG5GXPQQ"
 YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "").strip()
 YOOKASSA_SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "").strip()
 PUBLIC_URL = (os.getenv("PUBLIC_URL") or os.getenv("WEBAPP_URL") or "").rstrip("/")
@@ -447,7 +447,7 @@ async def send_media(message: Message, key: str, caption: str = None, reply_mark
     raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET, "lang": "webapp/art/settings.mp4"}.get(key, "")
     path = _find_media(key, raw)
     try:
-        if path and (path.startswith("http") or os.path.isfile(path)):
+        if path and (path.startswith(("http", "CgAC", "BAAC")) or os.path.isfile(path)):
             file = FSInputFile(path) if os.path.isfile(path) else path
             try:
                 await message.answer_animation(file, caption=caption, reply_markup=reply_markup, parse_mode=parse_mode)
@@ -1057,11 +1057,6 @@ async def cancel_deal_btn(call: CallbackQuery):
     await safe_del(call.message)
     await show_home(call.message, call.from_user.id)
 
-
-@router.message(F.animation | F.video)
-async def catch_media_id(message: Message):
-    fid = message.animation.file_id if message.animation else message.video.file_id
-    await message.answer(f"FILE_ID: <code>{fid}</code>", parse_mode=ParseMode.HTML)
 
 @router.inline_query()
 async def inline_handler(query: InlineQuery):
