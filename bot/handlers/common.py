@@ -1051,6 +1051,12 @@ async def cancel_deal_btn(call: CallbackQuery):
     await safe_del(call.message)
     await show_home(call.message, call.from_user.id)
 
+
+@router.message(F.animation | F.video)
+async def catch_media_id(message: Message):
+    fid = message.animation.file_id if message.animation else message.video.file_id
+    await message.answer(f"FILE_ID: <code>{fid}</code>", parse_mode=ParseMode.HTML)
+
 @router.inline_query()
 async def inline_handler(query: InlineQuery):
     uid = query.from_user.id
