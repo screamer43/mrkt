@@ -57,6 +57,16 @@ PRODUCTS = [
     {"id": "lowrider-18429", "name": "Low Rider", "slug": "lowrider", "number": 18429, "price": 162.0},
     {"id": "lowrider-19416", "name": "Low Rider", "slug": "lowrider", "number": 19416, "price": 162.0},
     {"id": "lowrider-20628", "name": "Low Rider", "slug": "lowrider", "number": 20628, "price": 162.0},
+    {"id": "freshsocks-12725", "name": "Fresh Socks", "slug": "freshsocks", "number": 12725, "price": 10.0},
+    {"id": "freshsocks-52127", "name": "Fresh Socks", "slug": "freshsocks", "number": 52127, "price": 10.0},
+    {"id": "victorymedal-29586", "name": "Victory Medal", "slug": "victorymedal", "number": 29586, "price": 16.0},
+    {"id": "victorymedal-50943", "name": "Victory Medal", "slug": "victorymedal", "number": 50943, "price": 16.0},
+    {"id": "moonpendant-90594", "name": "Moon Pendant", "slug": "moonpendant", "number": 90594, "price": 14.0},
+    {"id": "starnotepad-73730", "name": "Star Notepad", "slug": "starnotepad", "number": 73730, "price": 9500.0},
+    {"id": "minioscar-593", "name": "Mini Oscar", "slug": "minioscar", "number": 593, "price": 95.0},
+    {"id": "scaredcat-11850", "name": "Scared Cat", "slug": "scaredcat", "number": 11850, "price": 110.0},
+    {"id": "diamondring-25060", "name": "Diamond Ring", "slug": "diamondring", "number": 25060, "price": 35.0},
+    {"id": "witchhat-31320", "name": "Witch Hat", "slug": "witchhat", "number": 31320, "price": 18.0},
 ]
 
 PRODUCT_BY_ID = {p["id"]: p for p in PRODUCTS}
@@ -362,3 +372,15 @@ async def check_ton_payment(payload: dict, x_telegram_init_data: str = Header(de
         raise
     except Exception as e:
         raise HTTPException(500, f"Ошибка проверки TON: {str(e)}")
+
+class WalletData(BaseModel):
+    wallet: str | None = None
+
+@app.post("/api/wallet")
+def save_wallet(p: WalletData, x_telegram_init_data: str = Header(default="")):
+    uid, _ = user_id(x_telegram_init_data)
+    c = conn()
+    c.execute("UPDATE users SET ton_wallet=? WHERE user_id=?", (p.wallet, uid))
+    c.commit()
+    c.close()
+    return {"ok": True}
