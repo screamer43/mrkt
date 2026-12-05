@@ -427,8 +427,19 @@ async def send_step(message: Message, state: FSMContext, text: str, reply_markup
     await state.update_data(last_bot_msg_id=sent.message_id)
     return sent
 
+def _find_media(key: str, default_path: str) -> str:
+    if default_path and (default_path.startswith("http") or os.path.isfile(default_path)):
+        return default_path
+    for folder in ("webapp/art", "assets", "webapp", "."):
+        if os.path.isdir(folder):
+            for fn in os.listdir(folder):
+                if fn.lower().startswith(key.lower()) and fn.lower().endswith((".mp4", ".gif", ".webm", ".mov")):
+                    return os.path.join(folder, fn)
+    return default_path
+
 async def send_media(message: Message, key: str, caption: str = None, reply_markup=None, parse_mode=ParseMode.HTML):
-    path = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET}.get(key, "")
+    raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET}.get(key, "")
+    path = _find_media(key, raw)
     if not path:
         if caption:
             await message.answer(caption, reply_markup=reply_markup, parse_mode=parse_mode)
