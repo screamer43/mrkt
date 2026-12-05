@@ -59,30 +59,30 @@ T = {
 "choose_section": "👇 Выберите нужный раздел ниже:",
 "open_market": "🖥 Открыть Маркетплейс",
 "create_deal": "🛡 Создать сделку",
-"my_balance": "💼 Мой баланс",
+"my_balance": "Мой баланс",
 "channel": "📣 Канал",
 "success_deals": "🔴 Успешные сделки",
 "change_lang": "🇬🇧 Изменить язык",
 "support": "🆘 Поддержка",
 "back_menu": "🏠 Вернуться в меню",
-"cancel": "❌ Отмена",
+"cancel": "Отмена",
 "choose_lang": "Выберите язык интерфейса:",
 "saved": "Язык сохранён.",
 "role_title": "Выберите вашу роль в сделке:",
 "seller": "💼 Я Продавец",
 "buyer": "🛒 Я Покупатель",
 "product_title": "Выберите тип товара для сделки:",
-"prod_gift": "🎁 NFT-Подарок / Подарок",
+"prod_gift": "NFT-Подарок / Подарок",
 "prod_channel": "📣 Канал / чат",
-"prod_stars": "⭐ Звезды",
-"prod_username": "🏷 NFT-Юзернейм / Тег",
-"prod_other": "📁 Другое",
+"prod_stars": "Звезды",
+"prod_username": "NFT-Юзернейм / Тег",
+"prod_other": "Другое",
 "payment_title": "Создание сделки\n\n<b>{product}</b>\n\nВыберите метод получения оплаты:",
 "pay_ton": "💎 На TON-кошелёк",
-"pay_usdt": "💵 USDT (TON)",
-"pay_card": "💳 Перевод на карту / СБП",
-"pay_other_country": "🌍 Другие Страны",
-"pay_stars": "⭐ Звезды",
+"pay_usdt": "USDT (TON)",
+"pay_card": "Перевод на карту / СБП",
+"pay_other_country": "Другие Страны",
+"pay_stars": "Звезды",
 "pay_my_req": "📋 Мои Реквизиты",
 "amount_title": "Создание сделки\n\nВведите сумму ({unit}) в формате: <code>100.5</code>",
 "unit_stars": "Звёзд", "unit_gram": "GRAM", "unit_ton": "TON", "unit_usdt": "USDT", "unit_rub": "RUB",
@@ -118,7 +118,7 @@ T = {
 "bal_info": "<b>ℹ️ Информация:</b>\n• Комиссия системы: <b>1%</b>\n• Вывод доступен на карту, номер или TON-кошелёк",
 "bal_success_count": "🔐 Успешных сделок: <b>{n}</b>",
 "btn_topup": "💳 Пополнить баланс",
-"btn_withdraw": "💸 Вывести средства",
+"btn_withdraw": "Вывести средства",
 "btn_history": "📨 История операций",
 "history_empty": "История операций пуста.",
 "withdraw_title": "<b>ВЫВОД СРЕДСТВ</b>",
@@ -163,7 +163,7 @@ T = {
 "prod_other": "📁 Other",
 "payment_title": "Create deal\n\n<b>{product}</b>\n\nChoose payment method:",
 "pay_ton": "💎 TON wallet",
-"pay_usdt": "💵 USDT (TON)",
+"pay_usdt": "USDT (TON)",
 "pay_card": "💳 Card / SBP",
 "pay_other_country": "🌍 Other countries",
 "pay_stars": "⭐ Stars",
@@ -341,19 +341,19 @@ def main_kb(lang, app_url: str = ""):
         b.row(InlineKeyboardButton(text=tr(lang, "open_market"), web_app=WebAppInfo(url=app_url)))
     b.row(
         style_btn(tr(lang, "create_deal"), style="success", callback_data="nav_deal"),
-        style_btn("📋 Мои сделки", style="primary", callback_data="nav_my_deals"),
+        style_btn("📋 Мои сделки", style="success", callback_data="nav_my_deals"),
     )
     b.row(
-        style_btn(tr(lang, "my_balance"), style="primary", callback_data="nav_balance"),
-        InlineKeyboardButton(text=tr(lang, "pay_my_req"), callback_data="nav_req"),
+        style_btn(tr(lang, "my_balance"), style="success", callback_data="nav_balance"),
+        style_btn("Мои Реквизиты", style="success", callback_data="nav_req"),
     )
     b.row(
-        InlineKeyboardButton(text=tr(lang, "channel"), url=CHANNEL_URL),
+        style_btn("Канал", style="success", url=CHANNEL_URL),
         InlineKeyboardButton(text=tr(lang, "success_deals"), url=SUCCESS_DEALS_URL),
     )
     b.row(
-        InlineKeyboardButton(text=tr(lang, "change_lang"), callback_data="nav_lang"),
-        InlineKeyboardButton(text=tr(lang, "support"), callback_data="nav_support"),
+        style_btn("Изменить язык", style="success", callback_data="nav_lang"),
+        style_btn("Поддержка", style="success", callback_data="nav_support"),
     )
     return b.as_markup()
 
@@ -620,10 +620,10 @@ async def nav_balance_cb(call: CallbackQuery, state: FSMContext):
     b = InlineKeyboardBuilder()
     b.row(
         style_btn(tr(lang, "btn_topup"), style="success", callback_data="bal_topup"),
-        style_btn(tr(lang, "btn_withdraw"), style="primary", callback_data="bal_withdraw"),
+        style_btn(tr(lang, "btn_withdraw"), style="success", callback_data="bal_withdraw"),
     )
     b.row(
-        InlineKeyboardButton(text=tr(lang, "pay_my_req"), callback_data="nav_req"),
+        style_btn("Мои Реквизиты", style="success", callback_data="nav_req"),
         InlineKeyboardButton(text=tr(lang, "btn_history"), callback_data="bal_history"),
     )
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
@@ -671,7 +671,7 @@ async def withdraw_start_cb(call: CallbackQuery, state: FSMContext):
         f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n{tr(lang, 'withdraw_choose')}"
     )
     b = InlineKeyboardBuilder()
-    b.row(InlineKeyboardButton(text=tr(lang, "wd_usdt"), callback_data="wdm_usdt"), style_btn("💎 На GRAM / TON", style="primary", callback_data="wdm_gram"))
+    b.row(InlineKeyboardButton(text=tr(lang, "wd_usdt"), callback_data="wdm_usdt"), style_btn("💎 На GRAM / TON", style="success", callback_data="wdm_gram"))
     b.row(InlineKeyboardButton(text=tr(lang, "wd_card"), callback_data="wdm_card"), InlineKeyboardButton(text=tr(lang, "wd_stars"), callback_data="wdm_stars"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     await call.message.answer(text, reply_markup=b.as_markup(), parse_mode=ParseMode.HTML)
@@ -800,8 +800,8 @@ async def deal_start_cb(call: CallbackQuery, state: FSMContext):
     await state.clear()
     await state.set_state(Deal.role)
     b = InlineKeyboardBuilder()
-    b.row(InlineKeyboardButton(text=tr(lang, "seller"), callback_data="drole_seller"))
-    b.row(InlineKeyboardButton(text=tr(lang, "buyer"), callback_data="drole_buyer"))
+    b.row(style_btn("Я Продавец", style="success", callback_data="drole_seller"))
+    b.row(style_btn("Я Покупатель", style="success", callback_data="drole_buyer"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     await call.message.answer(tr(lang, "role_title"), reply_markup=b.as_markup())
     await call.answer()
@@ -815,7 +815,7 @@ async def deal_role_cb(call: CallbackQuery, state: FSMContext):
     await state.set_state(Deal.product)
     b = InlineKeyboardBuilder()
     for key in ("prod_gift", "prod_channel", "prod_stars", "prod_username", "prod_other"):
-        b.row(InlineKeyboardButton(text=tr(lang, key), callback_data=f"dprod_{key}"))
+        b.row(style_btn(tr(lang, key), style="success", callback_data=f"dprod_{key}"))
     b.row(style_btn(tr(lang, "cancel"), style="danger", callback_data="nav_home"))
     await call.message.answer(tr(lang, "product_title"), reply_markup=b.as_markup())
     await call.answer()
@@ -830,8 +830,8 @@ async def deal_product_cb(call: CallbackQuery, state: FSMContext):
     await state.set_state(Deal.payment)
     b = InlineKeyboardBuilder()
     for key in ("pay_ton", "pay_usdt", "pay_card", "pay_other_country", "pay_stars"):
-        b.row(InlineKeyboardButton(text=tr(lang, key), callback_data=f"dpay_{key}"))
-    b.row(InlineKeyboardButton(text=tr(lang, "pay_my_req"), callback_data="nav_req"))
+        b.row(style_btn(tr(lang, key), style="success", callback_data=f"dpay_{key}"))
+    b.row(style_btn("Мои Реквизиты", style="success", callback_data="nav_req"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     await call.message.answer(tr(lang, "payment_title", product=product), reply_markup=b.as_markup(), parse_mode=ParseMode.HTML)
     await call.answer()
@@ -914,7 +914,7 @@ async def deal_amount(message: Message, state: FSMContext):
     me_bot = await message.bot.get_me()
     deal_link = f"https://t.me{me_bot.username}?start=deal_{did}"
     b = InlineKeyboardBuilder()
-    b.row(style_btn("📤 Поделиться ссылкой", style="primary", url=f"https://t.me{deal_link}"))
+    b.row(style_btn("📤 Поделиться ссылкой", style="success", url=f"https://t.me{deal_link}"))
     b.row(style_btn("📋 Мои сделки", style="success", callback_data="nav_my_deals"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     deal_msg = (
