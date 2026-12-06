@@ -33,6 +33,7 @@ SUCCESS_DEALS_URL = os.getenv("SUCCESS_DEALS_URL", "https://t.me/QxCoinB")
 START_BALANCE = float(os.getenv("DEMO_START_BALANCE", "1000"))
 GIF_WELCOME = "CgACAgEAAxkBAAICxGsUV6074xKE_uCWKrYj04tK61wKAAJrCAACRZ6JRN3HM9W_du6UPQQ"
 GIF_CARD = "CgACAgEAAxkBAAICwmsUV6SNC7U5slqOiRndx3zVi_DgAALhCQACg5mJRMb8cQABTyc0nT0E"
+GIF_LANG = (os.getenv("GIF_LANG") or "webapp/art/settings.mp4").strip()
 GIF_WALLET = "CgACAgEAAxkBAAICwGsUV5xy3be-xu0-jIqPHEI9tNn8AAJsCAACRZ6JRBiKuclrG5GXPQQ"
 YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "").strip()
 YOOKASSA_SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "").strip()
@@ -444,7 +445,7 @@ def _find_media(key: str, default_path: str) -> str:
     return default_path
 
 async def send_media(message: Message, key: str, caption: str = None, reply_markup=None, parse_mode=ParseMode.HTML):
-    raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET, "lang": "webapp/art/settings.mp4"}.get(key, "")
+    raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET, "lang": GIF_LANG, "lang": "webapp/art/settings.mp4"}.get(key, "")
     path = _find_media(key, raw)
     try:
         if path and (path.startswith(("http", "CgAC", "BAAC")) or os.path.isfile(path)):
@@ -643,7 +644,7 @@ async def bal_history_cb(call: CallbackQuery):
     rows = con.execute("SELECT kind,description,amount,created_at FROM operations WHERE user_id=? ORDER BY id DESC LIMIT 20", (uid,)).fetchall()
     con.close()
     b = InlineKeyboardBuilder()
-    b.row(InlineKeyboardButton(text="⬅️ Назад к балансу", callback_data="nav_balance"))
+    b.row(style_btn("⬅️ Назад к балансу", style="success", callback_data="nav_balance"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     if not rows:
         await call.message.answer(tr(lang, "history_empty"), reply_markup=b.as_markup())
@@ -742,29 +743,25 @@ async def withdraw_amount(message: Message, state: FSMContext):
     await message.answer(tr(lang, "wd_done", amount=f"{amount:g}", unit=unit, method=data.get("wd_method", "—")), parse_mode=ParseMode.HTML, reply_markup=main_kb(lang, os.getenv("WEBAPP_URL", "").strip()))
 
 @router.callback_query(F.data == "bal_topup")
-async def topup_start_cb(call: CallbackQuery, state: FSMContext):
+async def bal_topup_cb(call: CallbackQuery, state: FSMContext):
+    await state.clear()
     await safe_del(call.message)
     lang = lang_of(call.from_user.id)
-    await state.set_state(Topup.amount)
     b = InlineKeyboardBuilder()
-    for val in (500, 1000, 3000, 5000, 10000):
-        b.button(text=f"{val} ₽", callback_data=f"topup_val_{val}")
-    b.adjust(2)
+    b.row(style_btn("✅ Я перевёл средства", style="success", callback_data="topup_check"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
-    await send_step(call.message, state, "💳 Выберите сумму пополнения или введите свою числом:", reply_markup=b.as_markup())
+    msg = (
+        f"💳 <b>Пополнение баланса (TON / GRAM)</b>\n\n"
+        f"Переведите нужную сумму на адрес кошелька ниже:\n"
+        f"<code>UQA0Qwgqu95a2yOl6CC-IAPwSqKdelWc6Tpzn79eYP01bl8b</code>\n\n"
+        f"⚠️ <b>Важно:</b> отправляйте перевод только в сети TON. После отправки нажмите кнопку проверки ниже."
+    )
+    await call.message.answer(msg, parse_mode=ParseMode.HTML, reply_markup=b.as_markup())
     await call.answer()
 
-async def _process_topup(message: Message, uid: int, amount: float, state: FSMContext):
-    lang = lang_of(uid)
-    await clean_prev_prompt(message, state)
-    await state.clear()
-    con = db()
-    now = datetime.utcnow().isoformat(timespec="seconds")
-    con.execute("UPDATE users SET balance=balance+? WHERE user_id=?", (amount, uid))
-    con.execute("INSERT INTO operations(user_id, kind, description, amount, created_at) VALUES(?,?,?,?,?)", (uid, "TOPUP", f"Пополнение на {amount:g} GRAM", amount, now))
-    con.commit()
-    con.close()
-    await message.answer(f"✅ Баланс пополнен на <b>{amount:g} GRAM</b>.", parse_mode=ParseMode.HTML, reply_markup=back_kb(lang))
+@router.callback_query(F.data == "topup_check")
+async def topup_check_cb(call: CallbackQuery):
+    await call.answer("⏳ Транзакция пока не найдена в сети TON. Попробуйте через 1–2 минуты.", show_alert=True)
 
 @router.callback_query(Topup.amount, F.data.startswith("topup_val_"))
 async def topup_val_cb(call: CallbackQuery, state: FSMContext):
