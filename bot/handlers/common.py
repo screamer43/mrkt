@@ -487,6 +487,25 @@ async def start(message: Message, state: FSMContext):
     is_new = ensure_user(message.from_user.id)
     tmp = await message.answer("⏳", reply_markup=ReplyKeyboardRemove())
     await safe_del(tmp)
+    args = (message.text or "").split(maxsplit=1)
+    if len(args) > 1 and args[1].startswith("deal_") and args[1][5:].isdigit():
+        did = int(args[1][5:])
+        con = db()
+        d = con.execute("SELECT * FROM deals WHERE id=?", (did,)).fetchone()
+        con.close()
+        lang = lang_of(message.from_user.id)
+        if d:
+            LT, GT = chr(60), chr(62)
+            info = (
+                f"🛡 {LT}b{GT}Сделка #{d['id']}{LT}/b{GT} [{d['status']}]\n\n"
+                f"• Роль создателя: {d['role']}\n"
+                f"• Товар: {d['product']}\n"
+                f"• Оплата: {d['payment']}\n"
+                f"• Сумма: {LT}b{GT}{float(d['price']):g}{LT}/b{GT}\n"
+                f"• Условия: {d['description']}"
+            )
+            await message.answer(info, parse_mode=ParseMode.HTML, reply_markup=back_kb(lang))
+            return
     if is_new:
         await message.answer(tr("ru", "choose_lang"), reply_markup=lang_kb())
         return
@@ -893,9 +912,9 @@ async def deal_amount(message: Message, state: FSMContext):
     await clean_prev_prompt(message, state)
     await state.clear()
     me_bot = await message.bot.get_me()
-    deal_link = f"https://t.me{me_bot.username}?start=deal_{did}"
+    deal_link = f"https://t.me/{me_bot.username}?start=deal_{did}"
     b = InlineKeyboardBuilder()
-    b.row(style_btn("📤 Поделиться ссылкой", style="success", url=f"https://t.me{deal_link}"))
+    b.row(style_btn("📤 Поделиться ссылкой", style="success", url=f"https://t.me/share/url?url={deal_link}"))
     b.row(style_btn("📋 Мои сделки", style="success", callback_data="nav_my_deals"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     deal_msg = (
