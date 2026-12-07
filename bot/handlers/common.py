@@ -31,10 +31,7 @@ SUPPORT = os.getenv("SUPPORT_USERNAME", "Gift_Manger")
 CHANNEL_URL = os.getenv("CHANNEL_URL", "https://t.me/notcoin")
 SUCCESS_DEALS_URL = os.getenv("SUCCESS_DEALS_URL", "https://t.me/QxCoinB")
 START_BALANCE = float(os.getenv("DEMO_START_BALANCE", "1000"))
-GIF_WELCOME = "CgACAgEAAxkBAAICxGsUV6074xKE_uCWKrYj04tK61wKAAJrCAACRZ6JRN3HM9W_du6UPQQ"
-GIF_CARD = "CgACAgEAAxkBAAICwmsUV6SNC7U5slqOiRndx3zVi_DgAALhCQACg5mJRMb8cQABTyc0nT0E"
-GIF_LANG = (os.getenv("GIF_LANG") or "webapp/art/settings.mp4").strip()
-GIF_WALLET = "CgACAgEAAxkBAAICwGsUV5xy3be-xu0-jIqPHEI9tNn8AAJsCAACRZ6JRBiKuclrG5GXPQQ"
+GIF_LANG = "CgACAgEAAxkBAAICs2sUVlM3L_zCljmzoWv2fzEWhKNOAAJoCAACDW2ZRC0okL9nw_GtPQQ"
 YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "").strip()
 YOOKASSA_SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "").strip()
 PUBLIC_URL = (os.getenv("PUBLIC_URL") or os.getenv("WEBAPP_URL") or "").rstrip("/")
@@ -339,7 +336,7 @@ from aiogram.types import ReplyKeyboardRemove
 def main_kb(lang, app_url: str = ""):
     b = InlineKeyboardBuilder()
     if app_url.startswith("https://"):
-        b.row(InlineKeyboardButton(text=tr(lang, "open_market"), web_app=WebAppInfo(url=app_url)))
+        b.row(style_btn(tr(lang, "open_market"), style="success", web_app=WebAppInfo(url=app_url)))
     b.row(
         style_btn(tr(lang, "create_deal"), style="success", callback_data="nav_deal"),
         style_btn("📋 Мои сделки", style="success", callback_data="nav_my_deals"),
@@ -350,7 +347,7 @@ def main_kb(lang, app_url: str = ""):
     )
     b.row(
         style_btn("Канал", style="success", url=CHANNEL_URL),
-        InlineKeyboardButton(text=tr(lang, "success_deals"), url=SUCCESS_DEALS_URL),
+        style_btn(tr(lang, "success_deals"), style="success", url=SUCCESS_DEALS_URL),
     )
     b.row(
         style_btn("Изменить язык", style="success", callback_data="nav_lang"),
@@ -444,8 +441,13 @@ def _find_media(key: str, default_path: str) -> str:
                     return os.path.join(folder, fn)
     return default_path
 
+
+GIF_WELCOME = "CgACAgEAAxkBAAICxGsUV6074xKE_uCWKrYj04tK61wKAAJrCAACRZ6JRN3HM9W_du6UPQQ"
+GIF_CARD = "CgACAgEAAxkBAAICwmsUV6SNC7U5slqOiRndx3zVi_DgAALhCQACg5mJRMb8cQABTyc0nT0E"
+GIF_WALLET = "CgACAgEAAxkBAAICwGsUV5xy3be-xu0-jIqPHEI9tNn8AAJsCAACRZ6JRBiKuclrG5GXPQQ"
+
 async def send_media(message: Message, key: str, caption: str = None, reply_markup=None, parse_mode=ParseMode.HTML):
-    raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET, "lang": GIF_LANG, "lang": "webapp/art/settings.mp4"}.get(key, "")
+    raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET, "lang": GIF_LANG}.get(key, "")
     path = _find_media(key, raw)
     try:
         if path and (path.startswith(("http", "CgAC", "BAAC")) or os.path.isfile(path)):
@@ -625,7 +627,7 @@ async def nav_balance_cb(call: CallbackQuery, state: FSMContext):
     )
     b.row(
         style_btn("Мои Реквизиты", style="success", callback_data="nav_req"),
-        InlineKeyboardButton(text=tr(lang, "btn_history"), callback_data="bal_history"),
+        style_btn(tr(lang, "btn_history"), style="success", callback_data="bal_history"),
     )
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     text = balance_text(lang, call.from_user, row)
@@ -672,8 +674,8 @@ async def withdraw_start_cb(call: CallbackQuery, state: FSMContext):
         f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n{tr(lang, 'withdraw_choose')}"
     )
     b = InlineKeyboardBuilder()
-    b.row(InlineKeyboardButton(text=tr(lang, "wd_usdt"), callback_data="wdm_usdt"), style_btn("💎 На GRAM / TON", style="success", callback_data="wdm_gram"))
-    b.row(InlineKeyboardButton(text=tr(lang, "wd_card"), callback_data="wdm_card"), InlineKeyboardButton(text=tr(lang, "wd_stars"), callback_data="wdm_stars"))
+    b.row(style_btn(tr(lang, "wd_usdt"), style="success", callback_data="wdm_usdt"), style_btn("💎 На GRAM / TON", style="success", callback_data="wdm_gram"))
+    b.row(style_btn(tr(lang, "wd_card"), style="success", callback_data="wdm_card"), style_btn(tr(lang, "wd_stars"), style="success", callback_data="wdm_stars"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     await call.message.answer(text, reply_markup=b.as_markup(), parse_mode=ParseMode.HTML)
     await call.answer()
@@ -763,25 +765,7 @@ async def bal_topup_cb(call: CallbackQuery, state: FSMContext):
 async def topup_check_cb(call: CallbackQuery):
     await call.answer("⏳ Транзакция пока не найдена в сети TON. Попробуйте через 1–2 минуты.", show_alert=True)
 
-@router.callback_query(Topup.amount, F.data.startswith("topup_val_"))
-async def topup_val_cb(call: CallbackQuery, state: FSMContext):
-    amount = float(call.data.split("_")[-1])
-    await _process_topup(call.message, call.from_user.id, amount, state)
-    await call.answer()
 
-@router.message(Topup.amount)
-async def topup_amount(message: Message, state: FSMContext):
-    await safe_del(message)
-    lang = lang_of(message.from_user.id)
-    raw = (message.text or "").replace("₽", "").replace("RUB", "").replace(" ", "").replace(",", ".")
-    try:
-        amount = float(raw)
-    except ValueError:
-        amount = 0
-    if amount < 10 or amount > 500000:
-        await send_step(message, state, "⚠️ Введите сумму от 10 до 500000:", reply_markup=back_kb(lang))
-        return
-    await _process_topup(message, message.from_user.id, amount, state)
 
 @router.callback_query(F.data == "nav_support")
 async def support_cb(call: CallbackQuery):
