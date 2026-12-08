@@ -46,15 +46,15 @@ LANGS = [
 
 T = {
 "ru": {
-"welcome_title": "Добро пожаловать 👋",
+"welcome_title": "Добро пожаловать <tg-emoji emoji-id="6041921818896372382">👋</tg-emoji>",
 "welcome_body": (
-    "<blockquote>🔒 <b>NotCoin P2P</b> — Мы специализированный сервис по обеспечению безопасности вне биржевых сделок.\n"
+    "<blockquote><tg-emoji emoji-id="6037249452824072506">🔒</tg-emoji> <b>NotCoin P2P</b> — Мы специализированный сервис по обеспечению безопасности вне биржевых сделок.\n"
     "Удобный и быстрый вывод средств.</blockquote>\n\n"
     "• Комиссия сервиса: <b>1%</b>\n"
     "• Режим работы: <b>24/7</b>\n"
     "• Техническая поддержка: @{support}"
 ),
-"choose_section": "👇 Выберите нужный раздел ниже:",
+"choose_section": "<tg-emoji emoji-id="5447183459602669338">👇</tg-emoji> Выберите нужный раздел ниже:",
 "open_market": "🖥 Открыть Маркетплейс",
 "create_deal": "🛡 Создать сделку",
 "my_balance": "Мой баланс",
@@ -92,7 +92,7 @@ T = {
 ),
 "need_desc": "Отправьте ссылку на NFT (начинается с https:// или t.me/nft) или кратко опишите условия сделки:",
 "req_title": "📋 Управление реквизитами",
-"req_ton": "💎 TON-кошелёк: {status}",
+"req_ton": "<tg-emoji emoji-id="5382164415019768638">💎</tg-emoji> TON-кошелёк: {status}",
 "req_card": "💳 Карта/телефон: {status}",
 "req_not": "❌ Не добавлен",
 "req_ok": "✅ {value}",
@@ -111,7 +111,7 @@ T = {
 "bal_user": "👤 Пользователь: {user}",
 "bal_funds": "<b>Доступные средства:</b>",
 "bal_withdraw_info": "<b>ℹ️ Информация о выводе средств:</b>",
-"bal_ton_line": "💎 TON-кошелёк: {status}",
+"bal_ton_line": "<tg-emoji emoji-id="5382164415019768638">💎</tg-emoji> TON-кошелёк: {status}",
 "bal_card_line": "💳 Карта / СБП: {status}",
 "bal_info": "<b>ℹ️ Информация:</b>\n• Комиссия системы: <b>1%</b>\n• Вывод доступен на карту, номер или TON-кошелёк",
 "bal_success_count": "🔐 Успешных сделок: <b>{n}</b>",
@@ -125,8 +125,8 @@ T = {
 "wd_usdt": "💵 USDT (TON)",
 "wd_card": "💳 На карту / по номеру",
 "wd_ton": "💎 На TON-кошелёк",
-"wd_stars": "⭐ На Stars",
-"wd_error_title": "⚠️ Ошибка вывода",
+"wd_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> На Stars",
+"wd_error_title": "<tg-emoji emoji-id="5420323339723881652">⚠️</tg-emoji> Ошибка вывода",
 "wd_error_zero": "💰 Текущий баланс: <b>{amount} {unit}</b>\n\nВывод средств с нулевым балансом невозможен.\nПожалуйста, пополните баланс и повторите попытку.",
 "wd_ask_amount": "Введите сумму вывода в {unit} (например <code>100.5</code>):",
 "wd_done": "✅ Заявка на вывод <b>{amount} {unit}</b> создана.\nСпособ: {method}\n\nРеального перевода нет.",
@@ -137,7 +137,7 @@ T = {
 },
 "en": {
 "welcome_title": "Welcome 👋",
-"welcome_body": "<blockquote>🔒 <b>NotCoin P2P</b> — specialized escrow for off-exchange deals.\nFast withdrawals.</blockquote>\n\n• Fee: <b>1%</b>\n• Hours: <b>24/7</b>\n• Support: @{support}",
+"welcome_body": "<blockquote><tg-emoji emoji-id="6037249452824072506">🔒</tg-emoji> <b>NotCoin P2P</b> — specialized escrow for off-exchange deals.\nFast withdrawals.</blockquote>\n\n• Fee: <b>1%</b>\n• Hours: <b>24/7</b>\n• Support: @{support}",
 "choose_section": "👇 Choose a section:",
 "open_market": "🖥 Open Marketplace",
 "create_deal": "🛡 Create deal",
@@ -154,9 +154,9 @@ T = {
 "seller": "💼 I am Seller",
 "buyer": "🛒 I am Buyer",
 "product_title": "Choose product type:",
-"prod_gift": "🎁 NFT Gift",
+"prod_gift": "<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> NFT Gift",
 "prod_channel": "📣 Channel / chat",
-"prod_stars": "⭐ Stars",
+"prod_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars",
 "prod_username": "🏷 NFT Username / Tag",
 "prod_other": "📁 Other",
 "payment_title": "Create deal\n\n<b>{product}</b>\n\nChoose payment method:",
@@ -164,7 +164,7 @@ T = {
 "pay_usdt": "USDT (TON)",
 "pay_card": "💳 Card / SBP",
 "pay_other_country": "🌍 Other countries",
-"pay_stars": "⭐ Stars",
+"pay_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars",
 "pay_my_req": "📋 My payment details",
 "amount_title": "Enter amount ({unit}): <code>100.5</code>",
 "unit_stars": "Stars", "unit_gram": "GRAM", "unit_ton": "TON", "unit_usdt": "USDT", "unit_rub": "RUB",
@@ -205,7 +205,7 @@ T = {
 "wd_usdt": "💵 USDT (TON)",
 "wd_card": "💳 Card / phone",
 "wd_ton": "💎 TON wallet",
-"wd_stars": "⭐ Stars",
+"wd_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars",
 "wd_error_title": "⚠️ Withdrawal error",
 "wd_error_zero": "💰 Balance: <b>{amount} {unit}</b>\n\nCannot withdraw zero balance.",
 "wd_ask_amount": "Enter amount in {unit}:",
@@ -447,23 +447,28 @@ GIF_CARD = "CgACAgEAAxkBAAICwmsUV6SNC7U5slqOiRndx3zVi_DgAALhCQACg5mJRMb8cQABTyc0
 GIF_WALLET = "CgACAgEAAxkBAAICwGsUV5xy3be-xu0-jIqPHEI9tNn8AAJsCAACRZ6JRBiKuclrG5GXPQQ"
 
 async def send_media(message: Message, key: str, caption: str = None, reply_markup=None, parse_mode=ParseMode.HTML):
-    raw = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET, "lang": GIF_LANG}.get(key, "")
-    path = _find_media(key, raw)
-    try:
-        if path and (path.startswith(("http", "CgAC", "BAAC")) or os.path.isfile(path)):
-            file = FSInputFile(path) if os.path.isfile(path) else path
+    local_map = {
+        "welcome": "webapp/art/welcome.mp4",
+        "wallet": "webapp/art/wallet.mp4",
+        "card": "webapp/art/card.mp4",
+        "lang": "webapp/art/lang.mp4",
+    }
+    fid_map = {"welcome": GIF_WELCOME, "card": GIF_CARD, "wallet": GIF_WALLET, "lang": GIF_LANG}
+    lpath = local_map.get(key, "")
+    if lpath and os.path.isfile(lpath):
+        try:
+            await message.answer_animation(FSInputFile(lpath), caption=caption, reply_markup=reply_markup, parse_mode=parse_mode)
+            return
+        except Exception:
+            pass
+    fid = fid_map.get(key, "")
+    if fid:
+        for sender in (message.answer_animation, message.answer_video, message.answer_document):
             try:
-                await message.answer_animation(file, caption=caption, reply_markup=reply_markup, parse_mode=parse_mode)
+                await sender(fid, caption=caption, reply_markup=reply_markup, parse_mode=parse_mode)
                 return
             except Exception:
-                file2 = FSInputFile(path) if os.path.isfile(path) else path
-                await message.answer_video(file2, caption=caption, reply_markup=reply_markup, parse_mode=parse_mode)
-                return
-    except Exception as e:
-        print(f"[MEDIA_ERR] key={key} path={path} err={e}", flush=True)
-    if not os.path.isfile(path) and not path.startswith("http"):
-        art_list = os.listdir("webapp/art") if os.path.isdir("webapp/art") else "NO_DIR"
-        print(f"[MEDIA_MISSING] key={key} path={path} art={art_list}", flush=True)
+                pass
     if caption:
         await message.answer(caption, reply_markup=reply_markup, parse_mode=parse_mode)
 
@@ -621,7 +626,7 @@ def balance_text(lang, user, row) -> str:
         f"{tr(lang, 'bal_user', user=user_label(user))}\n\n"
         f"{tr(lang, 'bal_funds')}\n"
         f"💵 {float(row['balance_rub'] or 0):.2f} RUB\n"
-        f"⭐ {float(row['balance_stars'] or 0):.2f} Stars\n"
+        f"<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> {float(row['balance_stars'] or 0):.2f} Stars\n"
         f"💎 {float(row['balance'] or 0):.2f} GRAM (TON)\n"
         f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n"
         f"{tr(lang, 'bal_withdraw_info')}\n"
@@ -689,7 +694,7 @@ async def withdraw_start_cb(call: CallbackQuery, state: FSMContext):
     text = (
         f"{tr(lang, 'withdraw_title')}\n\n{tr(lang, 'withdraw_balances')}\n"
         f"💵 {float(row['balance_rub'] or 0):.2f} RUB\n💎 {float(row['balance_ton'] or 0):.2f} TON\n"
-        f"⭐ {float(row['balance_stars'] or 0):.2f} Stars\n◆ {float(row['balance'] or 0):.2f} GRAM\n"
+        f"<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> {float(row['balance_stars'] or 0):.2f} Stars\n◆ {float(row['balance'] or 0):.2f} GRAM\n"
         f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n{tr(lang, 'withdraw_choose')}"
     )
     b = InlineKeyboardBuilder()
@@ -772,10 +777,10 @@ async def bal_topup_cb(call: CallbackQuery, state: FSMContext):
     b.row(style_btn("✅ Я перевёл средства", style="success", callback_data="topup_check"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     msg = (
-        f"💳 <b>Пополнение баланса (TON / GRAM)</b>\n\n"
+        f"<tg-emoji emoji-id="5409048419211682843">💳</tg-emoji> <b>Пополнение баланса (TON / GRAM)</b>\n\n"
         f"Переведите нужную сумму на адрес кошелька ниже:\n"
         f"<code>UQA0Qwgqu95a2yOl6CC-IAPwSqKdelWc6Tpzn79eYP01bl8b</code>\n\n"
-        f"⚠️ <b>Важно:</b> отправляйте перевод только в сети TON. После отправки нажмите кнопку проверки ниже."
+        f"<tg-emoji emoji-id="5420323339723881652">⚠️</tg-emoji> <b>Важно:</b> отправляйте перевод только в сети TON. После отправки нажмите кнопку проверки ниже."
     )
     await call.message.answer(msg, parse_mode=ParseMode.HTML, reply_markup=b.as_markup())
     await call.answer()
@@ -855,16 +860,16 @@ async def deal_payment_cb(call: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     pk = data.get("prod_key", "prod_other")
     prompts_ru = {
-        "prod_gift": "🎁 Отправьте ссылку на NFT-подарок или его название и номер:",
+        "prod_gift": "<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> Отправьте ссылку на NFT-подарок или его название и номер:",
         "prod_channel": "📣 Отправьте ссылку или @username канала/чата и кратко опишите условия передачи:",
-        "prod_stars": "⭐ Укажите количество звёзд Telegram и @username получателя:",
+        "prod_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Укажите количество звёзд Telegram и @username получателя:",
         "prod_username": "🏷 Отправьте NFT-юзернейм (@username) или ссылку на Fragment:",
         "prod_other": "📁 Опишите товар или услугу и основные условия сделки:",
     }
     prompts_en = {
-        "prod_gift": "🎁 Send the NFT gift link or its name and number:",
+        "prod_gift": "<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> Send the NFT gift link or its name and number:",
         "prod_channel": "📣 Send the channel/chat link or @username and transfer terms:",
-        "prod_stars": "⭐ Specify the amount of Telegram Stars and recipient @username:",
+        "prod_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Specify the amount of Telegram Stars and recipient @username:",
         "prod_username": "🏷 Send the NFT @username or Fragment link:",
         "prod_other": "📁 Describe the item or service and deal terms:",
     }
@@ -918,7 +923,7 @@ async def deal_amount(message: Message, state: FSMContext):
     b.row(style_btn("📋 Мои сделки", style="success", callback_data="nav_my_deals"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     deal_msg = (
-        f"✅ <b>Сделка #{did} создана!</b>\n\n"
+        f"<tg-emoji emoji-id="5278411813468269386">✅</tg-emoji> <b>Сделка #{did} создана!</b>\n\n"
         f"• Роль создателя: {data.get('role')}\n"
         f"• Категория: {data.get('product')}\n"
         f"• Оплата: {data.get('payment')}\n"
@@ -1072,7 +1077,7 @@ async def inline_handler(query: InlineQuery):
                 title=f"Сделка #{r['id']} — {r['product']}",
                 description=f"Сумма: {r['price']:g} ({r['payment']})",
                 input_message_content=InputTextMessageContent(
-                    message_text=f"🛡 <b>Сделка #{r['id']}</b>\nТовар: {r['product']}\nСумма: <b>{r['price']:g}</b> ({r['payment']})\nУсловия: {r['description']}",
+                    message_text=f"<tg-emoji emoji-id="5276262671962892944">🛡</tg-emoji> <b>Сделка #{r['id']}</b>\nТовар: {r['product']}\nСумма: <b>{r['price']:g}</b> ({r['payment']})\nУсловия: {r['description']}",
                     parse_mode=ParseMode.HTML,
                 ),
             )
