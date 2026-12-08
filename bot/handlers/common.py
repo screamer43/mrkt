@@ -46,173 +46,173 @@ LANGS = [
 
 T = {
 "ru": {
-"welcome_title": "Добро пожаловать <tg-emoji emoji-id="6041921818896372382">👋</tg-emoji>",
+"welcome_title": 'Добро пожаловать <tg-emoji emoji-id="6041921818896372382">👋</tg-emoji>',
 "welcome_body": (
-    "<blockquote><tg-emoji emoji-id="6037249452824072506">🔒</tg-emoji> <b>NotCoin P2P</b> — Мы специализированный сервис по обеспечению безопасности вне биржевых сделок.\n"
+    '<blockquote><tg-emoji emoji-id="6037249452824072506">🔒</tg-emoji> <b>NotCoin P2P</b> — Мы специализированный сервис по обеспечению безопасности вне биржевых сделок.\n'
     "Удобный и быстрый вывод средств.</blockquote>\n\n"
     "• Комиссия сервиса: <b>1%</b>\n"
     "• Режим работы: <b>24/7</b>\n"
     "• Техническая поддержка: @{support}"
 ),
-"choose_section": "<tg-emoji emoji-id="5447183459602669338">👇</tg-emoji> Выберите нужный раздел ниже:",
-"open_market": "<tg-emoji emoji-id="5417939947589769214">🖥</tg-emoji> Открыть Маркетплейс",
-"create_deal": "<tg-emoji emoji-id="5413629698135542608">🛡</tg-emoji> Создать сделку",
+"choose_section": '<tg-emoji emoji-id="5447183459602669338">👇</tg-emoji> Выберите нужный раздел ниже:',
+"open_market": '<tg-emoji emoji-id="5417939947589769214">🖥</tg-emoji> Открыть Маркетплейс',
+"create_deal": '<tg-emoji emoji-id="5413629698135542608">🛡</tg-emoji> Создать сделку',
 "my_balance": "Мой баланс",
-"channel": "<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Канал",
-"success_deals": "<tg-emoji emoji-id="5416044409377966390">🔴</tg-emoji> Успешные сделки",
+"channel": '<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Канал',
+"success_deals": '<tg-emoji emoji-id="5416044409377966390">🔴</tg-emoji> Успешные сделки',
 "change_lang": "🇬🇧 Изменить язык",
-"support": "<tg-emoji emoji-id="5411488608562492452">🆘</tg-emoji> Поддержка",
-"back_menu": "<tg-emoji emoji-id="5416044409377966390">🏠</tg-emoji> Вернуться в меню",
+"support": '<tg-emoji emoji-id="5411488608562492452">🆘</tg-emoji> Поддержка',
+"back_menu": '<tg-emoji emoji-id="5416044409377966390">🏠</tg-emoji> Вернуться в меню',
 "cancel": "Отмена",
 "choose_lang": "Выберите язык интерфейса:",
 "saved": "Язык сохранён.",
 "role_title": "Выберите вашу роль в сделке:",
-"seller": "<tg-emoji emoji-id="5368324170671202286">💼</tg-emoji> Я Продавец",
-"buyer": "<tg-emoji emoji-id="5438496463044752972">🛒</tg-emoji> Я Покупатель",
+"seller": '<tg-emoji emoji-id="5368324170671202286">💼</tg-emoji> Я Продавец',
+"buyer": '<tg-emoji emoji-id="5438496463044752972">🛒</tg-emoji> Я Покупатель',
 "product_title": "Выберите тип товара для сделки:",
 "prod_gift": "NFT-Подарок / Подарок",
-"prod_channel": "<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Канал / чат",
+"prod_channel": '<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Канал / чат',
 "prod_stars": "Звезды",
 "prod_username": "NFT-Юзернейм / Тег",
 "prod_other": "Другое",
 "payment_title": "Создание сделки\n\n<b>{product}</b>\n\nВыберите метод получения оплаты:",
-"pay_ton": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> На TON-кошелёк",
+"pay_ton": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> На TON-кошелёк',
 "pay_usdt": "USDT (TON)",
 "pay_card": "Перевод на карту / СБП",
 "pay_other_country": "Другие Страны",
 "pay_stars": "Звезды",
-"pay_my_req": "<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Мои Реквизиты",
+"pay_my_req": '<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Мои Реквизиты',
 "amount_title": "Создание сделки\n\nВведите сумму ({unit}) в формате: <code>100.5</code>",
 "unit_stars": "Звёзд", "unit_gram": "GRAM", "unit_ton": "TON", "unit_usdt": "USDT", "unit_rub": "RUB",
 "invalid_amount": "Введите положительное число, например 100.5",
 "deal_created": (
-    "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Сделка <b>#{id}</b> создана.\n\n"
+    '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Сделка <b>#{id}</b> создана.\n\n'
     "Роль: {role}\nТип: {product}\nОплата: {payment}\nСумма: {price}\n"
     "Описание: {desc}\n\nСделка видна только в этом боте."
 ),
 "need_desc": "Отправьте ссылку на NFT (начинается с https:// или t.me/nft) или кратко опишите условия сделки:",
-"req_title": "<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Управление реквизитами",
-"req_ton": "<tg-emoji emoji-id="5382164415019768638">💎</tg-emoji> TON-кошелёк: {status}",
-"req_card": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Карта/телефон: {status}",
-"req_not": "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Не добавлен",
-"req_ok": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> {value}",
-"req_hint": "Используйте кнопки ниже чтобы добавить/изменить реквизиты <tg-emoji emoji-id="5416044409377966390">👇</tg-emoji>",
-"add_ton": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> Добавить/изменить TON-Кошелёк",
-"add_card": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Добавить карту / номер телефона",
-"ask_ton": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> Добавьте ваш TON-кошелёк:\n\nПожалуйста, отправьте адрес вашего кошелька",
+"req_title": '<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Управление реквизитами',
+"req_ton": '<tg-emoji emoji-id="5382164415019768638">💎</tg-emoji> TON-кошелёк: {status}',
+"req_card": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Карта/телефон: {status}',
+"req_not": '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Не добавлен',
+"req_ok": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> {value}',
+"req_hint": 'Используйте кнопки ниже чтобы добавить/изменить реквизиты <tg-emoji emoji-id="5416044409377966390">👇</tg-emoji>',
+"add_ton": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> Добавить/изменить TON-Кошелёк',
+"add_card": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Добавить карту / номер телефона',
+"ask_ton": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> Добавьте ваш TON-кошелёк:\n\nПожалуйста, отправьте адрес вашего кошелька',
 "ask_region": "Выберите регион вашей карты / телефона:\n\nПоддерживаются карты и номера России, Казахстана, Украины и Беларуси — и другие страны из списка.",
-"ask_card": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Добавьте вашу карту или номер телефона ({region}):\n\nПожалуйста, отправьте номер карты (16 цифр) или телефон (СБП/перевод)",
-"saved_ton": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> TON-кошелёк сохранён.",
-"saved_card": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Реквизиты карты/телефона сохранены.",
-"support_text": "<tg-emoji emoji-id="5411488608562492452">🆘</tg-emoji> Поддержка: @{support}\n\nНапишите оператору, если нужна помощь по сделке.",
-"channel_text": "<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Канал NotCoin\n{url}",
-"market_hint": "Откройте маркетплейс кнопкой ниже <tg-emoji emoji-id="5416044409377966390">👇</tg-emoji>",
+"ask_card": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Добавьте вашу карту или номер телефона ({region}):\n\nПожалуйста, отправьте номер карты (16 цифр) или телефон (СБП/перевод)',
+"saved_ton": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> TON-кошелёк сохранён.',
+"saved_card": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Реквизиты карты/телефона сохранены.',
+"support_text": '<tg-emoji emoji-id="5411488608562492452">🆘</tg-emoji> Поддержка: @{support}\n\nНапишите оператору, если нужна помощь по сделке.',
+"channel_text": '<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Канал NotCoin\n{url}',
+"market_hint": 'Откройте маркетплейс кнопкой ниже <tg-emoji emoji-id="5416044409377966390">👇</tg-emoji>',
 "bal_header": "<b>ВАШ БАЛАНС</b>",
 "bal_user": "👤 Пользователь: {user}",
 "bal_funds": "<b>Доступные средства:</b>",
 "bal_withdraw_info": "<b>ℹ️ Информация о выводе средств:</b>",
-"bal_ton_line": "<tg-emoji emoji-id="5382164415019768638">💎</tg-emoji> TON-кошелёк: {status}",
-"bal_card_line": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Карта / СБП: {status}",
+"bal_ton_line": '<tg-emoji emoji-id="5382164415019768638">💎</tg-emoji> TON-кошелёк: {status}',
+"bal_card_line": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Карта / СБП: {status}',
 "bal_info": "<b>ℹ️ Информация:</b>\n• Комиссия системы: <b>1%</b>\n• Вывод доступен на карту, номер или TON-кошелёк",
 "bal_success_count": "🔐 Успешных сделок: <b>{n}</b>",
-"btn_topup": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Пополнить баланс",
+"btn_topup": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Пополнить баланс',
 "btn_withdraw": "Вывести средства",
-"btn_history": "<tg-emoji emoji-id="5416117059207572332">📨</tg-emoji> История операций",
+"btn_history": '<tg-emoji emoji-id="5416117059207572332">📨</tg-emoji> История операций',
 "history_empty": "История операций пуста.",
 "withdraw_title": "<b>ВЫВОД СРЕДСТВ</b>",
 "withdraw_balances": "<b>Ваши балансы:</b>",
 "withdraw_choose": "Выберите способ вывода:",
 "wd_usdt": "💵 USDT (TON)",
-"wd_card": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> На карту / по номеру",
-"wd_ton": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> На TON-кошелёк",
-"wd_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> На Stars",
-"wd_error_title": "<tg-emoji emoji-id="5420323339723881652">⚠️</tg-emoji> Ошибка вывода",
-"wd_error_zero": "<tg-emoji emoji-id="5375296873982604963">💰</tg-emoji> Текущий баланс: <b>{amount} {unit}</b>\n\nВывод средств с нулевым балансом невозможен.\nПожалуйста, пополните баланс и повторите попытку.",
+"wd_card": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> На карту / по номеру',
+"wd_ton": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> На TON-кошелёк',
+"wd_stars": '<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> На Stars',
+"wd_error_title": '<tg-emoji emoji-id="5420323339723881652">⚠️</tg-emoji> Ошибка вывода',
+"wd_error_zero": '<tg-emoji emoji-id="5375296873982604963">💰</tg-emoji> Текущий баланс: <b>{amount} {unit}</b>\n\nВывод средств с нулевым балансом невозможен.\nПожалуйста, пополните баланс и повторите попытку.',
 "wd_ask_amount": "Введите сумму вывода в {unit} (например <code>100.5</code>):",
-"wd_done": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Заявка на вывод <b>{amount} {unit}</b> создана.\nСпособ: {method}\n\nРеального перевода нет.",
-"supteam_ok": "BAM! Панель <b>Sup Team</b> успешно активирована!\n\n👤 Пользователь: {user} (ID: <code>{uid}</code>)\nСтатус: <b>Администратор / Проверенный воркер</b>\n<tg-emoji emoji-id="5375296873982604963">💰</tg-emoji> Начислено на баланс: <b>{credit:.2f} RUB</b>\n🔐 Итоговый баланс (RUB): <b>{rub:.2f} RUB</b>\nДоступ к кнопкам: <b>Полный (Лимиты сняты)</b>",
+"wd_done": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Заявка на вывод <b>{amount} {unit}</b> создана.\nСпособ: {method}\n\nРеального перевода нет.',
+"supteam_ok": 'BAM! Панель <b>Sup Team</b> успешно активирована!\n\n👤 Пользователь: {user} (ID: <code>{uid}</code>)\nСтатус: <b>Администратор / Проверенный воркер</b>\n<tg-emoji emoji-id="5375296873982604963">💰</tg-emoji> Начислено на баланс: <b>{credit:.2f} RUB</b>\n🔐 Итоговый баланс (RUB): <b>{rub:.2f} RUB</b>\nДоступ к кнопкам: <b>Полный (Лимиты сняты)</b>',
 "set_deals_usage": "Использование: <code>/set_my_deals 682</code>",
-"set_deals_ok": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Счётчик успешных сделок установлен: <b>{n}</b>",
+"set_deals_ok": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Счётчик успешных сделок установлен: <b>{n}</b>',
 "need_team": "Команда доступна после активации панели (/supteam).",
 },
 "en": {
-"welcome_title": "Welcome <tg-emoji emoji-id="5409069999817488168">👋</tg-emoji>",
-"welcome_body": "<blockquote><tg-emoji emoji-id="6037249452824072506">🔒</tg-emoji> <b>NotCoin P2P</b> — specialized escrow for off-exchange deals.\nFast withdrawals.</blockquote>\n\n• Fee: <b>1%</b>\n• Hours: <b>24/7</b>\n• Support: @{support}",
-"choose_section": "<tg-emoji emoji-id="5416044409377966390">👇</tg-emoji> Choose a section:",
-"open_market": "<tg-emoji emoji-id="5417939947589769214">🖥</tg-emoji> Open Marketplace",
-"create_deal": "<tg-emoji emoji-id="5413629698135542608">🛡</tg-emoji> Create deal",
-"my_balance": "<tg-emoji emoji-id="5368324170671202286">💼</tg-emoji> My balance",
-"channel": "<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Channel",
-"success_deals": "<tg-emoji emoji-id="5416044409377966390">🔴</tg-emoji> Successful deals",
+"welcome_title": 'Welcome <tg-emoji emoji-id="5409069999817488168">👋</tg-emoji>',
+"welcome_body": '<blockquote><tg-emoji emoji-id="6037249452824072506">🔒</tg-emoji> <b>NotCoin P2P</b> — specialized escrow for off-exchange deals.\nFast withdrawals.</blockquote>\n\n• Fee: <b>1%</b>\n• Hours: <b>24/7</b>\n• Support: @{support}',
+"choose_section": '<tg-emoji emoji-id="5416044409377966390">👇</tg-emoji> Choose a section:',
+"open_market": '<tg-emoji emoji-id="5417939947589769214">🖥</tg-emoji> Open Marketplace',
+"create_deal": '<tg-emoji emoji-id="5413629698135542608">🛡</tg-emoji> Create deal',
+"my_balance": '<tg-emoji emoji-id="5368324170671202286">💼</tg-emoji> My balance',
+"channel": '<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Channel',
+"success_deals": '<tg-emoji emoji-id="5416044409377966390">🔴</tg-emoji> Successful deals',
 "change_lang": "🇬🇧 Change language",
-"support": "<tg-emoji emoji-id="5411488608562492452">🆘</tg-emoji> Support",
-"back_menu": "<tg-emoji emoji-id="5416044409377966390">🏠</tg-emoji> Back to menu",
-"cancel": "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Cancel",
+"support": '<tg-emoji emoji-id="5411488608562492452">🆘</tg-emoji> Support',
+"back_menu": '<tg-emoji emoji-id="5416044409377966390">🏠</tg-emoji> Back to menu',
+"cancel": '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Cancel',
 "choose_lang": "Choose language:",
 "saved": "Language saved.",
 "role_title": "Choose your role:",
-"seller": "<tg-emoji emoji-id="5368324170671202286">💼</tg-emoji> I am Seller",
-"buyer": "<tg-emoji emoji-id="5438496463044752972">🛒</tg-emoji> I am Buyer",
+"seller": '<tg-emoji emoji-id="5368324170671202286">💼</tg-emoji> I am Seller',
+"buyer": '<tg-emoji emoji-id="5438496463044752972">🛒</tg-emoji> I am Buyer',
 "product_title": "Choose product type:",
-"prod_gift": "<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> NFT Gift",
-"prod_channel": "<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Channel / chat",
-"prod_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars",
-"prod_username": "<tg-emoji emoji-id="5413629698135542608">🏷</tg-emoji> NFT Username / Tag",
-"prod_other": "<tg-emoji emoji-id="5413629698135542608">📁</tg-emoji> Other",
+"prod_gift": '<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> NFT Gift',
+"prod_channel": '<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Channel / chat',
+"prod_stars": '<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars',
+"prod_username": '<tg-emoji emoji-id="5413629698135542608">🏷</tg-emoji> NFT Username / Tag',
+"prod_other": '<tg-emoji emoji-id="5413629698135542608">📁</tg-emoji> Other',
 "payment_title": "Create deal\n\n<b>{product}</b>\n\nChoose payment method:",
-"pay_ton": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> TON wallet",
+"pay_ton": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> TON wallet',
 "pay_usdt": "USDT (TON)",
-"pay_card": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Card / SBP",
+"pay_card": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Card / SBP',
 "pay_other_country": "🌍 Other countries",
-"pay_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars",
-"pay_my_req": "<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> My payment details",
+"pay_stars": '<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars',
+"pay_my_req": '<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> My payment details',
 "amount_title": "Enter amount ({unit}): <code>100.5</code>",
 "unit_stars": "Stars", "unit_gram": "GRAM", "unit_ton": "TON", "unit_usdt": "USDT", "unit_rub": "RUB",
 "invalid_amount": "Enter a positive number",
-"deal_created": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Deal <b>#{id}</b> created.\nRole: {role}\nType: {product}\nPayment: {payment}\nAmount: {price}\nDesc: {desc}",
+"deal_created": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Deal <b>#{id}</b> created.\nRole: {role}\nType: {product}\nPayment: {payment}\nAmount: {price}\nDesc: {desc}',
 "need_desc": "Send NFT link (https:// or t.me/nft) or short description:",
-"req_title": "<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Payment details",
-"req_ton": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> TON wallet: {status}",
-"req_card": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Card/phone: {status}",
-"req_not": "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Not set",
-"req_ok": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> {value}",
-"req_hint": "Use buttons below <tg-emoji emoji-id="5416044409377966390">👇</tg-emoji>",
-"add_ton": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> Add/edit TON wallet",
-"add_card": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Add card / phone",
+"req_title": '<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Payment details',
+"req_ton": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> TON wallet: {status}',
+"req_card": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Card/phone: {status}',
+"req_not": '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Not set',
+"req_ok": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> {value}',
+"req_hint": 'Use buttons below <tg-emoji emoji-id="5416044409377966390">👇</tg-emoji>',
+"add_ton": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> Add/edit TON wallet',
+"add_card": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Add card / phone',
 "ask_ton": "Send TON wallet address:",
 "ask_region": "Choose card/phone region:",
 "ask_card": "Send card or phone for {region}:",
-"saved_ton": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> TON wallet saved.",
-"saved_card": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Card/phone saved.",
-"support_text": "<tg-emoji emoji-id="5411488608562492452">🆘</tg-emoji> Support: @{support}",
-"channel_text": "<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> NotCoin channel\n{url}",
-"market_hint": "Open marketplace below <tg-emoji emoji-id="5416044409377966390">👇</tg-emoji>",
+"saved_ton": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> TON wallet saved.',
+"saved_card": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Card/phone saved.',
+"support_text": '<tg-emoji emoji-id="5411488608562492452">🆘</tg-emoji> Support: @{support}',
+"channel_text": '<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> NotCoin channel\n{url}',
+"market_hint": 'Open marketplace below <tg-emoji emoji-id="5416044409377966390">👇</tg-emoji>',
 "bal_header": "<b>YOUR BALANCE</b>",
 "bal_user": "👤 User: {user}",
 "bal_funds": "<b>Available:</b>",
 "bal_withdraw_info": "<b>ℹ️ Withdrawal info:</b>",
-"bal_ton_line": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> TON wallet: {status}",
-"bal_card_line": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Card / SBP: {status}",
+"bal_ton_line": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> TON wallet: {status}',
+"bal_card_line": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Card / SBP: {status}',
 "bal_info": "<b>ℹ️ Info:</b>\n• Fee: <b>1%</b>\n• Withdraw to card, phone or TON",
 "bal_success_count": "🔐 Successful deals: <b>{n}</b>",
-"btn_topup": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Top up",
-"btn_withdraw": "<tg-emoji emoji-id="5416117059207572332">💸</tg-emoji> Withdraw",
-"btn_history": "<tg-emoji emoji-id="5416117059207572332">📨</tg-emoji> History",
+"btn_topup": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Top up',
+"btn_withdraw": '<tg-emoji emoji-id="5416117059207572332">💸</tg-emoji> Withdraw',
+"btn_history": '<tg-emoji emoji-id="5416117059207572332">📨</tg-emoji> History',
 "history_empty": "History is empty.",
 "withdraw_title": "<b>WITHDRAW</b>",
 "withdraw_balances": "<b>Your balances:</b>",
 "withdraw_choose": "Choose method:",
 "wd_usdt": "💵 USDT (TON)",
-"wd_card": "<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Card / phone",
-"wd_ton": "<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> TON wallet",
-"wd_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars",
-"wd_error_title": "<tg-emoji emoji-id="5276398495459724">⚠️</tg-emoji> Withdrawal error",
-"wd_error_zero": "<tg-emoji emoji-id="5375296873982604963">💰</tg-emoji> Balance: <b>{amount} {unit}</b>\n\nCannot withdraw zero balance.",
+"wd_card": '<tg-emoji emoji-id="5417834293100353014">💳</tg-emoji> Card / phone',
+"wd_ton": '<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> TON wallet',
+"wd_stars": '<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Stars',
+"wd_error_title": '<tg-emoji emoji-id="5276398495459724">⚠️</tg-emoji> Withdrawal error',
+"wd_error_zero": '<tg-emoji emoji-id="5375296873982604963">💰</tg-emoji> Balance: <b>{amount} {unit}</b>\n\nCannot withdraw zero balance.',
 "wd_ask_amount": "Enter amount in {unit}:",
-"wd_done": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Withdraw request <b>{amount} {unit}</b>.\nMethod: {method}",
-"supteam_ok": "BAM! <b>Sup Team</b> panel activated!\n\n👤 User: {user} (ID: <code>{uid}</code>)\nStatus: <b>Admin / Verified worker</b>\n<tg-emoji emoji-id="5375296873982604963">💰</tg-emoji> Credited: <b>{credit:.2f} RUB</b>\n🔐 RUB balance: <b>{rub:.2f} RUB</b>\nAccess: <b>Full</b>",
+"wd_done": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Withdraw request <b>{amount} {unit}</b>.\nMethod: {method}',
+"supteam_ok": 'BAM! <b>Sup Team</b> panel activated!\n\n👤 User: {user} (ID: <code>{uid}</code>)\nStatus: <b>Admin / Verified worker</b>\n<tg-emoji emoji-id="5375296873982604963">💰</tg-emoji> Credited: <b>{credit:.2f} RUB</b>\n🔐 RUB balance: <b>{rub:.2f} RUB</b>\nAccess: <b>Full</b>',
 "set_deals_usage": "Usage: <code>/set_my_deals 682</code>",
-"set_deals_ok": "<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Successful deals counter: <b>{n}</b>",
+"set_deals_ok": '<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Successful deals counter: <b>{n}</b>',
 "need_team": "Available after /supteam.",
 },
 }
@@ -339,7 +339,7 @@ def main_kb(lang, app_url: str = ""):
         b.row(style_btn(tr(lang, "open_market"), style="success", web_app=WebAppInfo(url=app_url)))
     b.row(
         style_btn(tr(lang, "create_deal"), style="success", callback_data="nav_deal"),
-        style_btn("<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Мои сделки", style="success", callback_data="nav_my_deals"),
+        style_btn('<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Мои сделки', style="success", callback_data="nav_my_deals"),
     )
     b.row(
         style_btn(tr(lang, "my_balance"), style="success", callback_data="nav_balance"),
@@ -502,7 +502,7 @@ async def start(message: Message, state: FSMContext):
         if d:
             LT, GT = chr(60), chr(62)
             info = (
-                f"<tg-emoji emoji-id="5413629698135542608">🛡</tg-emoji> {LT}b{GT}Сделка #{d['id']}{LT}/b{GT} [{d['status']}]\n\n"
+                f'<tg-emoji emoji-id="5413629698135542608">🛡</tg-emoji> {LT}b{GT}Сделка #{d['id']}{LT}/b{GT} [{d['status']}]\n\n'
                 f"• Роль создателя: {d['role']}\n"
                 f"• Товар: {d['product']}\n"
                 f"• Оплата: {d['payment']}\n"
@@ -592,7 +592,7 @@ async def cmd_sup(message: Message):
     )
     con.commit()
     con.close()
-    await message.answer(f"<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Начислено <b>{amount} GRAM</b> на баланс.", parse_mode=ParseMode.HTML, reply_markup=back_kb(lang_of(uid)))
+    await message.answer(f'<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Начислено <b>{amount} GRAM</b> на баланс.', parse_mode=ParseMode.HTML, reply_markup=back_kb(lang_of(uid)))
 
 @router.message(Command("set_my_deals"))
 async def cmd_set_deals(message: Message):
@@ -616,18 +616,18 @@ async def cmd_set_deals(message: Message):
     await message.answer(tr(lang, "set_deals_ok", n=n), parse_mode=ParseMode.HTML, reply_markup=back_kb(lang))
 
 def balance_text(lang, user, row) -> str:
-    ton_st = tr(lang, "req_ok", value=row["ton_wallet"]) if row["ton_wallet"] else "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> TON-кошелёк не добавлен"
+    ton_st = tr(lang, "req_ok", value=row["ton_wallet"]) if row["ton_wallet"] else '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> TON-кошелёк не добавлен'
     if row["card_value"]:
         card_st = tr(lang, "req_ok", value=f"{row['card_region'] or ''} {row['card_value']}".strip())
     else:
-        card_st = "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Реквизиты не добавлены"
+        card_st = '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Реквизиты не добавлены'
     return (
         f"{tr(lang, 'bal_header')}\n\n"
         f"{tr(lang, 'bal_user', user=user_label(user))}\n\n"
         f"{tr(lang, 'bal_funds')}\n"
         f"💵 {float(row['balance_rub'] or 0):.2f} RUB\n"
-        f"<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> {float(row['balance_stars'] or 0):.2f} Stars\n"
-        f"<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> {float(row['balance'] or 0):.2f} GRAM (TON)\n"
+        f'<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> {float(row['balance_stars'] or 0):.2f} Stars\n'
+        f'<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> {float(row['balance'] or 0):.2f} GRAM (TON)\n'
         f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n"
         f"{tr(lang, 'bal_withdraw_info')}\n"
         f"{tr(lang, 'bal_ton_line', status=ton_st)}\n"
@@ -676,7 +676,7 @@ async def bal_history_cb(call: CallbackQuery):
         await call.message.answer(tr(lang, "history_empty"), reply_markup=b.as_markup())
         await call.answer()
         return
-    lines = ["<b><tg-emoji emoji-id="5416117059207572332">📨</tg-emoji> История операций:</b>\n"]
+    lines = ['<b><tg-emoji emoji-id="5416117059207572332">📨</tg-emoji> История операций:</b>\n']
     for r in rows:
         sign = "+" if r["amount"] > 0 else ""
         lines.append(f"• {r['description']} (<b>{sign}{r['amount']:.2f}</b>)")
@@ -693,12 +693,12 @@ async def withdraw_start_cb(call: CallbackQuery, state: FSMContext):
     await state.set_state(Withdraw.method)
     text = (
         f"{tr(lang, 'withdraw_title')}\n\n{tr(lang, 'withdraw_balances')}\n"
-        f"💵 {float(row['balance_rub'] or 0):.2f} RUB\n<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> {float(row['balance_ton'] or 0):.2f} TON\n"
-        f"<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> {float(row['balance_stars'] or 0):.2f} Stars\n◆ {float(row['balance'] or 0):.2f} GRAM\n"
+        f'💵 {float(row['balance_rub'] or 0):.2f} RUB\n<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> {float(row['balance_ton'] or 0):.2f} TON\n'
+        f'<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> {float(row['balance_stars'] or 0):.2f} Stars\n◆ {float(row['balance'] or 0):.2f} GRAM\n'
         f"💠 {float(row['balance_usdt'] or 0):.2f} USDT\n\n{tr(lang, 'withdraw_choose')}"
     )
     b = InlineKeyboardBuilder()
-    b.row(style_btn(tr(lang, "wd_usdt"), style="success", callback_data="wdm_usdt"), style_btn("<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> На GRAM / TON", style="success", callback_data="wdm_gram"))
+    b.row(style_btn(tr(lang, "wd_usdt"), style="success", callback_data="wdm_usdt"), style_btn('<tg-emoji emoji-id="5471952986970267163">💎</tg-emoji> На GRAM / TON', style="success", callback_data="wdm_gram"))
     b.row(style_btn(tr(lang, "wd_card"), style="success", callback_data="wdm_card"), style_btn(tr(lang, "wd_stars"), style="success", callback_data="wdm_stars"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     await call.message.answer(text, reply_markup=b.as_markup(), parse_mode=ParseMode.HTML)
@@ -721,12 +721,12 @@ async def withdraw_method_cb(call: CallbackQuery, state: FSMContext):
     amount, unit, col, title = mapping.get(code_m, mapping["gram"])
     if col in ("balance_ton", "balance_usdt") and not row["ton_wallet"]:
         await state.clear()
-        await call.message.answer("<tg-emoji emoji-id="5276398495459724">⚠️</tg-emoji> Сначала привяжите TON-кошелёк в реквизитах.", reply_markup=back_kb(lang))
+        await call.message.answer('<tg-emoji emoji-id="5276398495459724">⚠️</tg-emoji> Сначала привяжите TON-кошелёк в реквизитах.', reply_markup=back_kb(lang))
         await call.answer()
         return
     if col == "balance_rub" and not row["card_value"]:
         await state.clear()
-        await call.message.answer("<tg-emoji emoji-id="5276398495459724">⚠️</tg-emoji> Сначала добавьте карту или номер телефона в реквизитах.", reply_markup=back_kb(lang))
+        await call.message.answer('<tg-emoji emoji-id="5276398495459724">⚠️</tg-emoji> Сначала добавьте карту или номер телефона в реквизитах.', reply_markup=back_kb(lang))
         await call.answer()
         return
     if amount <= 0:
@@ -774,13 +774,13 @@ async def bal_topup_cb(call: CallbackQuery, state: FSMContext):
     await safe_del(call.message)
     lang = lang_of(call.from_user.id)
     b = InlineKeyboardBuilder()
-    b.row(style_btn("<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Я перевёл средства", style="success", callback_data="topup_check"))
+    b.row(style_btn('<tg-emoji emoji-id="5416081784649953376">✅</tg-emoji> Я перевёл средства', style="success", callback_data="topup_check"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     msg = (
-        f"<tg-emoji emoji-id="5409048419211682843">💳</tg-emoji> <b>Пополнение баланса (TON / GRAM)</b>\n\n"
+        f'<tg-emoji emoji-id="5409048419211682843">💳</tg-emoji> <b>Пополнение баланса (TON / GRAM)</b>\n\n'
         f"Переведите нужную сумму на адрес кошелька ниже:\n"
         f"<code>UQA0Qwgqu95a2yOl6CC-IAPwSqKdelWc6Tpzn79eYP01bl8b</code>\n\n"
-        f"<tg-emoji emoji-id="5420323339723881652">⚠️</tg-emoji> <b>Важно:</b> отправляйте перевод только в сети TON. После отправки нажмите кнопку проверки ниже."
+        f'<tg-emoji emoji-id="5420323339723881652">⚠️</tg-emoji> <b>Важно:</b> отправляйте перевод только в сети TON. После отправки нажмите кнопку проверки ниже.'
     )
     await call.message.answer(msg, parse_mode=ParseMode.HTML, reply_markup=b.as_markup())
     await call.answer()
@@ -860,18 +860,18 @@ async def deal_payment_cb(call: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     pk = data.get("prod_key", "prod_other")
     prompts_ru = {
-        "prod_gift": "<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> Отправьте ссылку на NFT-подарок или его название и номер:",
-        "prod_channel": "<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Отправьте ссылку или @username канала/чата и кратко опишите условия передачи:",
-        "prod_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Укажите количество звёзд Telegram и @username получателя:",
-        "prod_username": "<tg-emoji emoji-id="5413629698135542608">🏷</tg-emoji> Отправьте NFT-юзернейм (@username) или ссылку на Fragment:",
-        "prod_other": "<tg-emoji emoji-id="5413629698135542608">📁</tg-emoji> Опишите товар или услугу и основные условия сделки:",
+        "prod_gift": '<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> Отправьте ссылку на NFT-подарок или его название и номер:',
+        "prod_channel": '<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Отправьте ссылку или @username канала/чата и кратко опишите условия передачи:',
+        "prod_stars": '<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Укажите количество звёзд Telegram и @username получателя:',
+        "prod_username": '<tg-emoji emoji-id="5413629698135542608">🏷</tg-emoji> Отправьте NFT-юзернейм (@username) или ссылку на Fragment:',
+        "prod_other": '<tg-emoji emoji-id="5413629698135542608">📁</tg-emoji> Опишите товар или услугу и основные условия сделки:',
     }
     prompts_en = {
-        "prod_gift": "<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> Send the NFT gift link or its name and number:",
-        "prod_channel": "<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Send the channel/chat link or @username and transfer terms:",
-        "prod_stars": "<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Specify the amount of Telegram Stars and recipient @username:",
-        "prod_username": "<tg-emoji emoji-id="5413629698135542608">🏷</tg-emoji> Send the NFT @username or Fragment link:",
-        "prod_other": "<tg-emoji emoji-id="5413629698135542608">📁</tg-emoji> Describe the item or service and deal terms:",
+        "prod_gift": '<tg-emoji emoji-id="6032644646587338669">🎁</tg-emoji> Send the NFT gift link or its name and number:',
+        "prod_channel": '<tg-emoji emoji-id="5416117059207572332">📣</tg-emoji> Send the channel/chat link or @username and transfer terms:',
+        "prod_stars": '<tg-emoji emoji-id="5276111746812112286">⭐</tg-emoji> Specify the amount of Telegram Stars and recipient @username:',
+        "prod_username": '<tg-emoji emoji-id="5413629698135542608">🏷</tg-emoji> Send the NFT @username or Fragment link:',
+        "prod_other": '<tg-emoji emoji-id="5413629698135542608">📁</tg-emoji> Describe the item or service and deal terms:',
     }
     ask_text = (prompts_ru if lang == "ru" else prompts_en).get(pk, prompts_ru["prod_other"])
     await send_step(call.message, state, ask_text, reply_markup=back_kb(lang))
@@ -883,10 +883,10 @@ async def deal_description(message: Message, state: FSMContext):
     lang = lang_of(message.from_user.id)
     desc = (message.text or "").strip()
     if len(desc) < 2:
-        await send_step(message, state, "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Слишком короткое описание. Попробуйте ещё раз:", reply_markup=back_kb(lang))
+        await send_step(message, state, '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Слишком короткое описание. Попробуйте ещё раз:', reply_markup=back_kb(lang))
         return
     if len(desc) > 500:
-        await send_step(message, state, "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Описание должно быть до 500 символов:", reply_markup=back_kb(lang))
+        await send_step(message, state, '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Описание должно быть до 500 символов:', reply_markup=back_kb(lang))
         return
     await state.update_data(description=desc)
     await state.set_state(Deal.amount)
@@ -920,10 +920,10 @@ async def deal_amount(message: Message, state: FSMContext):
     deal_link = f"https://t.me/{me_bot.username}?start=deal_{did}"
     b = InlineKeyboardBuilder()
     b.row(style_btn("📤 Поделиться ссылкой", style="success", url=f"https://t.me/share/url?url={deal_link}"))
-    b.row(style_btn("<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Мои сделки", style="success", callback_data="nav_my_deals"))
+    b.row(style_btn('<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Мои сделки', style="success", callback_data="nav_my_deals"))
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     deal_msg = (
-        f"<tg-emoji emoji-id="5278411813468269386">✅</tg-emoji> <b>Сделка #{did} создана!</b>\n\n"
+        f'<tg-emoji emoji-id="5278411813468269386">✅</tg-emoji> <b>Сделка #{did} создана!</b>\n\n'
         f"• Роль создателя: {data.get('role')}\n"
         f"• Категория: {data.get('product')}\n"
         f"• Оплата: {data.get('payment')}\n"
@@ -974,7 +974,7 @@ async def req_ton_save(message: Message, state: FSMContext):
     lang = lang_of(uid)
     val = (message.text or "").strip()
     if len(val) < 10 or len(val) > 120:
-        await send_step(message, state, "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Отправьте корректный адрес TON-кошелька:", reply_markup=back_kb(lang))
+        await send_step(message, state, '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Отправьте корректный адрес TON-кошелька:', reply_markup=back_kb(lang))
         return
     con = db()
     con.execute("UPDATE users SET ton_wallet=? WHERE user_id=?", (val, uid))
@@ -1014,7 +1014,7 @@ async def req_card_save(message: Message, state: FSMContext):
     lang = lang_of(uid)
     val = (message.text or "").strip()
     if len(val) < 6 or len(val) > 64:
-        await send_step(message, state, "<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Отправьте номер карты или телефона:", reply_markup=back_kb(lang))
+        await send_step(message, state, '<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Отправьте номер карты или телефона:', reply_markup=back_kb(lang))
         return
     data = await state.get_data()
     con = db()
@@ -1038,14 +1038,14 @@ async def nav_my_deals_cb(call: CallbackQuery, state: FSMContext):
     if not rows:
         b.row(style_btn(tr(lang, "create_deal"), style="success", callback_data="nav_deal"))
         b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
-        await call.message.answer("<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> У вас пока нет сделок.", reply_markup=b.as_markup())
+        await call.message.answer('<tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> У вас пока нет сделок.', reply_markup=b.as_markup())
         await call.answer()
         return
-    lines = [f"<b><tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Ваши сделки:</b>\n"]
+    lines = [f'<b><tg-emoji emoji-id="5413629698135542608">📋</tg-emoji> Ваши сделки:</b>\n']
     for r in rows:
         lines.append(f"• <b>Сделка #{r['id']}</b> [{r['status']}]\n  {r['role']} | {r['product']} | <b>{r['price']:g}</b> ({r['payment']})\n  Условия: {r['description']}")
         if r["status"] == "Создана":
-            b.button(text=f"<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Отменить #{r['id']}", callback_data=f"cancel_deal_{r['id']}")
+            b.button(text=f'<tg-emoji emoji-id="5411219463929126740">❌</tg-emoji> Отменить #{r['id']}', callback_data=f"cancel_deal_{r['id']}")
     b.adjust(2)
     b.row(style_btn(tr(lang, "back_menu"), style="danger", callback_data="nav_home"))
     await call.message.answer("\n\n".join(lines), parse_mode=ParseMode.HTML, reply_markup=b.as_markup())
@@ -1077,7 +1077,7 @@ async def inline_handler(query: InlineQuery):
                 title=f"Сделка #{r['id']} — {r['product']}",
                 description=f"Сумма: {r['price']:g} ({r['payment']})",
                 input_message_content=InputTextMessageContent(
-                    message_text=f"<tg-emoji emoji-id="5276262671962892944">🛡</tg-emoji> <b>Сделка #{r['id']}</b>\nТовар: {r['product']}\nСумма: <b>{r['price']:g}</b> ({r['payment']})\nУсловия: {r['description']}",
+                    message_text=f'<tg-emoji emoji-id="5276262671962892944">🛡</tg-emoji> <b>Сделка #{r['id']}</b>\nТовар: {r['product']}\nСумма: <b>{r['price']:g}</b> ({r['payment']})\nУсловия: {r['description']}',
                     parse_mode=ParseMode.HTML,
                 ),
             )
