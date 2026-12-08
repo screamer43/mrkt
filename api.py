@@ -1,3 +1,10 @@
+# [PATCHED:p06_topup]
+# [PATCHED:p05_buy]
+# [PATCHED:p04_ton_check]
+# [PATCHED:p03_recipient]
+# [PATCHED:p02_wal]
+# [PATCHED:p01_api_consts]
+import time
 import os
 import json
 import hmac
@@ -22,7 +29,21 @@ TOKEN = os.getenv("BOT_TOKEN", "")
 START_BALANCE = float(os.getenv("DEMO_START_BALANCE", "1000"))
 
 # Адрес кошелька заказчика для приема TON
-RECIPIENT_TON_ADDRESS = "UQA0Qwgqu95a2yOI6CC-lAPwSqKdeIWc6Tpzn79eYP01bI8b"
+RECIPIENT_TON_ADDRESS = os.getenv("RECIPIENT_TON_ADDRESS", "UQA0Qwgqu95a2yOI6CC-lAPwSqKdeIWc6Tpzn79eYP01bI8b")
+TONAPI = os.getenv("TONAPI", "https://tonapi.io/v2")
+
+GRAM_PER_TON = float(os.getenv("GRAM_PER_TON", "100"))
+TOPUP_AMOUNT = int(os.getenv("TOPUP_AMOUNT", "500"))
+TOPUP_COOLDOWN = int(os.getenv("TOPUP_COOLDOWN", "0"))
+
+
+def now():
+    return int(time.time())
+
+
+def balance_of(uid: int) -> float:
+    row = conn.execute("SELECT balance FROM users WHERE user_id=?", (uid,)).fetchone()
+    return (row[0] if row and row[0] is not None else 0)
 
 PRODUCTS = [
     {"id": "durovscap-205", "name": "Durovs Cap", "slug": "durovscap", "number": 205, "price": 321.5},
@@ -470,6 +491,9 @@ app.add_middleware(
 
 def conn():
     c = sqlite3.connect(DB)
+    c.execute("PRAGMA journal_mode=WAL")
+    c.execute("PRAGMA busy_timeout=5000")
+    c.execute("PRAGMA synchronous=NORMAL")
     c.row_factory = sqlite3.Row
     return c
 
@@ -639,51 +663,46 @@ def language(p: Payload, x_telegram_init_data: str = Header(default="")):
     return {"ok": True}
 
 @app.post("/api/buy")
-def buy(p: Payload, x_telegram_init_data: str = Header(default="")):
-    uid, _ = user_id(x_telegram_init_data)
-    item = PRODUCT_BY_ID.get(p.product_id or "")
-    if not item:
-        raise HTTPException(404, "Подарок не найден")
-    
-    c = conn()
-    r = c.execute("SELECT balance FROM users WHERE user_id=?", (uid,)).fetchone()
-    bal = float(r["balance"] or 0)
-    
-    if bal < item["price"]:
-        c.close()
-        raise HTTPException(400, f"Недостаточно GRAM. Баланс: {bal:.2f}")
-    
-    bal = round(bal - item["price"], 4)
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    label = f"{item['name']} #{item['number']}"
-    
-    c.execute("UPDATE users SET balance=? WHERE user_id=?", (bal, uid))
-    c.execute(
-        "INSERT INTO operations(user_id, kind, description, amount, created_at) VALUES(?,?,?,?,?)",
-        (uid, "PURCHASE", label, -item["price"], now),
-    )
-    c.execute(
-        "INSERT INTO gifts(user_id, product_id, name, created_at) VALUES(?,?,?,?)",
-        (uid, item["id"], label, now),
-    )
-    c.commit()
-    c.close()
-    return {"ok": True, "balance": bal, "item": label}
+def buy(payload: dict, x_telegram_init_data: str = Header(None)):
+    uid = user_id(x_telegram_init_data)
+    p = PRODUCT_BY_ID.get(payload.get("product_id"))
+    if not p:
+        raise HTTPException(404, "Товар не найден")
+
+    with conn:
+        cur = conn.execute(
+            "UPDATE users SET balance = balance - ? WHERE user_id = ? AND balance >= ?",
+            (p["price"], uid, p["price"]))
+        if cur.rowcount == 0:
+            raise HTTPException(400, "Недостаточно GRAM")
+        conn.execute("INSERT INTO gifts(user_id, product_id, name, created_at) VALUES(?,?,?,?)",
+                     (uid, p["id"], p["name"], now()))
+        conn.execute("INSERT INTO operations(user_id, kind, description, amount, created_at)"
+                     " VALUES(?,?,?,?,?)", (uid, "PURCHASE", p["name"], -p["price"], now()))
+
+    return {"ok": True, "balance": balance_of(uid)}
 
 @app.post("/api/topup")
-def topup(x_telegram_init_data: str = Header(default="")):
-    uid, _ = user_id(x_telegram_init_data)
-    c = conn()
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    c.execute("UPDATE users SET balance=balance+500 WHERE user_id=?", (uid,))
-    c.execute(
-        "INSERT INTO operations(user_id, kind, description, amount, created_at) VALUES(?,?,?,?,?)",
-        (uid, "CREDIT", "Пополнение", 500, now),
-    )
-    r = c.execute("SELECT balance FROM users WHERE user_id=?", (uid,)).fetchone()
-    c.commit()
-    c.close()
-    return {"balance": float(r["balance"] or 0)}
+def topup(x_telegram_init_data: str = Header(None)):
+    uid = user_id(x_telegram_init_data)
+    if TOPUP_COOLDOWN:
+        row = conn.execute(
+            "SELECT created_at FROM operations WHERE user_id=? AND kind='CREDIT' "
+            "ORDER BY id DESC LIMIT 1", (uid,)).fetchone()
+        last = 0.0
+        if row:
+            try:
+                last = float(row[0])
+            except (TypeError, ValueError):
+                last = 0.0
+        if last and time.time() - last < TOPUP_COOLDOWN:
+            raise HTTPException(429, "Рано, попробуй позже")
+    with conn:
+        conn.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?",
+                     (TOPUP_AMOUNT, uid))
+        conn.execute("INSERT INTO operations(user_id, kind, description, amount, created_at)"
+                     " VALUES(?,?,?,?,?)", (uid, "CREDIT", "Пополнение", TOPUP_AMOUNT, now()))
+    return {"ok": True, "balance": balance_of(uid)}
 
 @app.get("/api/gifts")
 def gifts(x_telegram_init_data: str = Header(default="")):
@@ -708,61 +727,60 @@ def history(x_telegram_init_data: str = Header(default="")):
     return {"items": rows_to_dicts(r)}
 
 @app.post("/api/ton/check")
-async def check_ton_payment(payload: dict, x_telegram_init_data: str = Header(default="")):
-    uid, _ = user_id(x_telegram_init_data)
-    
-    expected_ton = float(payload.get("amount", 0))
-    if expected_ton <= 0:
-        raise HTTPException(400, "Неверная сумма")
-    
-    gram_to_credit = expected_ton * 100 
-    
+def ton_check(payload: dict, x_telegram_init_data: str = Header(None)):
+    uid = user_id(x_telegram_init_data)
     try:
-        async with httpx.AsyncClient() as client:
-            resp = await client.get(
-                f"https://tonapi.io/v2/accounts/{RECIPIENT_TON_ADDRESS}/events",
-                params={"limit": 10},
-                timeout=15
-            )
-            if resp.status_code != 200:
-                raise HTTPException(500, "Ошибка TON API")
-            
-            data = resp.json()
-            found = False
-            for event in data.get("events", []):
-                for action in event.get("actions", []):
-                    if action.get("type") == "TonTransfer":
-                        ton_transfer = action.get("TonTransfer", {})
-                        amount_nano = ton_transfer.get("amount", 0)
-                        value_ton = amount_nano / 1e9
-                        if abs(value_ton - expected_ton) < 0.01:
-                            found = True
-                            break
-                if found: break
-            
-            if not found:
-                raise HTTPException(400, "Транзакция не найдена. Попробуйте через минуту.")
-            
-            c = conn()
-            now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            c.execute("UPDATE users SET balance=balance+? WHERE user_id=?", (gram_to_credit, uid))
-            c.execute(
-                "INSERT INTO operations(user_id, kind, description, amount, created_at) VALUES(?,?,?,?,?)",
-                (uid, "TOPUP_TON", f"Покупка GRAM за {expected_ton} TON", gram_to_credit, now),
-            )
-            r = c.execute("SELECT balance FROM users WHERE user_id=?", (uid,)).fetchone()
-            c.commit()
-            c.close()
-            
-            return {"ok": True, "balance": float(r["balance"] or 0), "credited": gram_to_credit}
-            
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(500, f"Ошибка проверки TON: {str(e)}")
+        want_ton = float(payload.get("amount") or 0)
+    except (TypeError, ValueError):
+        raise HTTPException(400, "amount")
+    if want_ton <= 0:
+        raise HTTPException(400, "amount > 0")
+    want_nano = int(round(want_ton * 1e9))
 
-class WalletData(BaseModel):
-    wallet: str | None = None
+    try:
+        import json as _json, urllib.parse as _up, urllib.request as _ur
+        _q = _up.urlencode({"limit": 100})
+        _req = _ur.Request(f"{TONAPI}/accounts/{RECIPIENT_TON_ADDRESS}/events?{_q}",
+                          headers={"User-Agent": "mrkt/1.0"})
+        with _ur.urlopen(_req, timeout=15) as _r:
+            events = _json.loads(_r.read().decode()).get("events", [])
+    except Exception:
+        raise HTTPException(502, "TON API недоступен")
+    except Exception:
+        raise HTTPException(502, "TON API недоступен")
+
+    event_id = None
+    for ev in events:
+        for act in ev.get("actions", []):
+            tt = act.get("TonTransfer") or {}
+            if (tt.get("recipient") or {}).get("address") != RECIPIENT_TON_ADDRESS:
+                continue
+            if int(tt.get("amount") or 0) == want_nano:
+                event_id = ev.get("event_id")
+                break
+        if event_id:
+            break
+
+    if not event_id:
+        raise HTTPException(400, "Платёж не найден")
+
+    with conn:
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO payments"
+            "(user_id, provider, provider_payment_id, amount, currency, status, created_at)"
+            " VALUES(?,?,?,?,?,?,?)",
+            (uid, "ton", event_id, want_ton, "TON", "pending", now()))
+        if cur.rowcount == 0:
+            return {"ok": True, "already": True, "balance": balance_of(uid)}
+        credit = int(want_ton * GRAM_PER_TON)
+        conn.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?",
+                     (credit, uid))
+        conn.execute("UPDATE payments SET status='paid', paid_at=? "
+                     "WHERE provider_payment_id=?", (now(), event_id))
+        conn.execute("INSERT INTO operations(user_id, kind, description, amount, created_at)"
+                     " VALUES(?,?,?,?,?)", (uid, "TOPUP_TON", f"{want_ton} TON", credit, now()))
+
+    return {"ok": True, "balance": balance_of(uid)}
 
 @app.post("/api/wallet")
 def save_wallet(p: WalletData, x_telegram_init_data: str = Header(default="")):
